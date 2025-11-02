@@ -62,12 +62,21 @@ Each developer maintains their own `.env` file locally. The `.env.example` serve
 
 ## 🐳 Docker Commands Reference
 
+### Development vs Production
+
+**Development (hot reload, Prisma Studio):**
+```bash
+docker compose up
+```
+
+**Production (optimized build, no hot reload):**
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up
+```
+
 ### Basic Operations
 
 ```bash
-# Start all services
-docker compose up
-
 # Start in background (detached mode)
 docker compose up -d
 

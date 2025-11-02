@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-orbit}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev_password_change_in_prod}
       POSTGRES_DB: ${POSTGRES_DB:-orbit_db}
     ports:
       - "5432:5432"
@@ -23,6 +23,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: development
     container_name: orbit-app
     restart: unless-stopped
     ports:
@@ -30,7 +31,7 @@ services:
     environment:
       NODE_ENV: development
       NEXT_TELEMETRY_DISABLED: "1"
-      DATABASE_URL: postgresql://${POSTGRES_USER:-orbit}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-orbit_db}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-orbit}:${POSTGRES_PASSWORD:-dev_password_change_in_prod}@postgres:5432/${POSTGRES_DB:-orbit_db}
     volumes:
       - .:/app
       - app-node-modules:/app/node_modules
@@ -54,7 +55,7 @@ services:
     ports:
       - "5555:5555"
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-orbit}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-orbit_db}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-orbit}:${POSTGRES_PASSWORD:-dev_password_change_in_prod}@postgres:5432/${POSTGRES_DB:-orbit_db}
     volumes:
       - .:/app
       - app-node-modules:/app/node_modules

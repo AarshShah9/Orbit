@@ -1,0 +1,39 @@
+# Production override for docker-compose
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.prod.yml up
+
+services:
+  postgres:
+    # Don't expose PostgreSQL port in production
+    ports: []
+    restart: always
+    environment:
+      # Require env vars in production (will fail if not set)
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB required}
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    restart: always
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    # Remove hot reload volumes
+    volumes: []
+    # Run migrations then start
+    command: >
+      sh -c '
+        echo "Running database migrations...";
+        npx prisma migrate deploy;
+        echo "Starting production server...";
+        node server.js
+      '
+
+  # Disable studio in production
+  studio:
+    profiles:
+      - debug

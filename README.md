@@ -1,93 +1,156 @@
-# seng513-202510-group-40
+# Orbit - T3 Stack Application
 
+This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
 
+## 🚀 Quick Start with Docker
 
-## Getting started
+The fastest way to get started is using Docker. This will set up the entire application including the database in isolated containers.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+### Prerequisites
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- [Docker](https://docs.docker.com/get-docker/) (version 20.10 or higher)
+- [Docker Compose](https://docs.docker.com/compose/install/) (version 2.0 or higher)
 
-## Add your files
+### Setup Steps
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+1. **Clone the repository**
+   ```bash
+   git clone https://csgit.ucalgary.ca/aarsh.shah/seng513-202510-group-40.git
+   cd seng513-202510-group-40
+   ```
 
+2. **Configure environment variables**
+   **Option A: Using the automated script (Recommended)**
+   ```bash
+   ./scripts/generate-env.sh
+   ```
+   This script will guide you through setting up secure passwords and create a `.env` file automatically.
+
+   **Option B: Manual setup**
+   ```bash
+   cp .env.example .env
+   ```
+   Then edit `.env` and replace `changeme_use_secure_password` with a strong password.
+
+3. **Start the application**
+   ```bash
+   docker compose up --build
+   ```
+   
+   First-time setup will take 5-10 minutes to download images and build the application.
+   The database schema will be automatically initialized on first startup.
+
+4. **Access the application**
+   - **Application**: http://localhost:3000
+   - **Prisma Studio**: http://localhost:5555
+
+### 🔐 Password Strategy
+
+We use a `.env` file approach for managing secrets:
+
+- **`.env.example`** - Template file (committed to git) with placeholder values
+- **`.env`** - Your local secrets file (NOT committed to git, in `.gitignore`)
+- **Security**: Never commit `.env` files with real passwords to the repository
+
+**Generating Secure Passwords:**
+- Use the provided `./scripts/generate-env.sh` script (recommended)
+- Or use a password manager to generate random passwords
+- Minimum recommended length: 24 characters
+
+**For Team Members:**
+Each developer maintains their own `.env` file locally. The `.env.example` serves as documentation for what variables are needed.
+
+## 🐳 Docker Commands Reference
+
+### Development vs Production
+
+**Development (hot reload, Prisma Studio):**
+```bash
+docker compose up
 ```
-cd existing_repo
-git remote add origin https://csgit.ucalgary.ca/aarsh.shah/seng513-202510-group-40.git
-git branch -M main
-git push -uf origin main
+
+**Production (optimized build, no hot reload):**
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up
 ```
 
-## Integrate with your tools
+### Basic Operations
 
-- [ ] [Set up project integrations](https://csgit.ucalgary.ca/aarsh.shah/seng513-202510-group-40/-/settings/integrations)
+```bash
+# Start in background (detached mode)
+docker compose up -d
 
-## Collaborate with your team
+# Stop all services
+docker compose down
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+# Stop and remove all data (fresh start)
+docker compose down -v
 
-## Test and Deploy
+# Rebuild and start (after dependency changes)
+docker compose up --build
 
-Use the built-in continuous integration in GitLab.
+# View logs
+docker compose logs -f
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+# View logs for specific service
+docker compose logs -f app
+```
 
-***
+### Database Operations
 
-# Editing this README
+```bash
+# Database is automatically initialized on startup via db:push
+# To manually re-sync schema (if you change prisma/schema.prisma you will have to reset the container)
+```
+docker compose down -v
+docker compose up --build
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## 📚 Tech Stack
 
-## Suggestions for a good README
+- [Next.js](https://nextjs.org) - React framework
+- [Prisma](https://prisma.io) - Database ORM
+- [PostgreSQL](https://www.postgresql.org/) - Database
+- [tRPC](https://trpc.io) - End-to-end typesafe APIs
+- [Tailwind CSS](https://tailwindcss.com) - Styling
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## 🔧 Troubleshooting
 
-## Name
-Choose a self-explaining name for your project.
+### Database initialization issues
+The database schema is automatically pushed on container startup. If you see errors:
+```bash
+# Restart the app container
+docker compose restart app
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+# Or manually push the schema
+docker compose exec app npm run db:push
+```
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### Hot-reload not working
+The Docker setup mounts your source code as volumes, but Next.js may not detect changes inside containers. If needed, restart the app service:
+```bash
+docker compose restart app
+```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+### Port already in use
+If ports 3000, 5432, or 8080 are already in use, stop the conflicting services or modify the ports in `docker-compose.yml`.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### Clear everything and start fresh
+```bash
+docker compose down -v
+docker compose up --build
+# Database will be automatically initialized
+```
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+## Learn More
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+- [Documentation](https://create.t3.gg/)
+- [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available) — Check out these awesome tutorials
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+You can check out the [create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) — your feedback and contributions are welcome!
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## How do I deploy this?
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.

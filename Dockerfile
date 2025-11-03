@@ -26,7 +26,7 @@ CMD ["npm", "run", "dev"]
 # Stage 3: Builder - Build the Next.js application for production
 FROM base AS builder
 
-# Copy all source files
+# Copy the rest of the source code
 COPY . .
 
 # Generate Prisma Client
@@ -36,7 +36,10 @@ RUN npx prisma generate
 # Skip env validation during build (env vars only available at runtime)
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV SKIP_ENV_VALIDATION=1
-RUN npm run build
+RUN npm run build && \
+    echo "=== Checking for standalone output ===" && \
+    ls -la .next/ && \
+    ls -la .next/standalone/ 2>/dev/null || echo "WARNING: standalone folder not found!"
 
 # Stage 4: Production - Optimized runtime image
 FROM node:20-alpine AS production
@@ -54,6 +57,10 @@ RUN addgroup --system --gid 1001 nodejs && \
 
 # Copy built Next.js application from standalone output
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+
+# Verify server.js was copied
+RUN ls -la /app/ | grep server.js || (echo "ERROR: server.js not found after copy!" && exit 1)
+
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
@@ -68,4 +75,4 @@ USER nextjs
 EXPOSE 3000
 
 # Run the standalone server
-CMD ["node", "server.js"]
+CMD ["node", ".next/standalone/server.js"]

@@ -3,7 +3,7 @@ node_modules
 npm-debug.log
 
 # Next.js build output
-.next
+# Note: .next is NOT ignored because we need it for the standalone build in production
 out
 dist
 

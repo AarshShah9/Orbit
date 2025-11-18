@@ -122,4 +122,3 @@ INSERT INTO followers (follower_id, followee_id) VALUES
   (SELECT id FROM users WHERE username = 'aarav'),
   (SELECT id FROM users WHERE username = 'orbit_demo')
 );
-

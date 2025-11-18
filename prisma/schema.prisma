@@ -1,31 +1,93 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
-    provider = "prisma-client-js"
+  provider = "prisma-client-js"
 }
 
 datasource db {
-    provider = "postgresql"
-    url      = env("DATABASE_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
-model Post {
-    id        Int      @id @default(autoincrement())
-    name      String
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+enum LinkType {
+  X_TWITTER         @map("X/Twitter")
+  TWITCH            @map("Twitch")
+  INSTAGRAM         @map("Instagram")
+  FACEBOOK          @map("Facebook")
+  PORTFOLIO_WEBSITE @map("Portfolio Website")
 
-    @@index([name])
+  @@map("link_type_enum") // maps Prisma enum to Postgres enum type
 }
+
+model Link {
+  id       Int      @id @default(autoincrement())
+  linkType LinkType @map("link_type")  // <- removed @db.Enum(...)
+  url      String
+
+  @@map("links")
+}
+
 
 model User {
-    id        Int      @id @default(autoincrement())
-    name      String
-    email     String   @unique
-    password  String
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  id        Int      @id @default(autoincrement())
+  username  String   @unique @db.VarChar(50)
+  email     String   @unique @db.VarChar(255)
+  interests Int[]
+  links     Int[]
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-    @@index([email])
+  profile   Profile?
+  followers Follower[] @relation("followers_follower")
+  following Follower[] @relation("followers_followee")
+
+  @@map("users")
+}
+
+model Subcategory {
+  id   Int    @id @default(autoincrement())
+  name String @unique @db.VarChar(100)
+
+  interests Interest[]
+
+  @@map("subcategories")
+}
+
+model Profile {
+  userId                Int      @id @map("user_id")
+  firstName             String?  @map("first_name") @db.VarChar(100)
+  lastName              String?  @map("last_name") @db.VarChar(100)
+  birthday              DateTime? @db.Date
+  bio                   String?
+  profileImageBannerUrl String?  @map("profile_image_banner_url")
+  profilePhotoUrl       String?  @map("profile_photo_url")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+model Interest {
+  id             Int    @id @default(autoincrement())
+  subcategoryId  Int    @map("subcategory_id")
+  interestString String @map("interest_string") @db.VarChar(255)
+
+  subcategory Subcategory @relation(fields: [subcategoryId], references: [id], onDelete: Cascade)
+
+  @@index([subcategoryId], name: "interests_subcategory_id_idx")
+
+  @@map("interests")
+}
+
+model Follower {
+  followerId Int      @map("follower_id")
+  followeeId Int      @map("followee_id")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  follower User @relation("followers_follower", fields: [followerId], references: [id], onDelete: Cascade)
+  followee User @relation("followers_followee", fields: [followeeId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followeeId])
+  @@index([followerId], name: "followers_follower_id_idx")
+  @@index([followeeId], name: "followers_followee_id_idx")
+
+  @@map("followers")
 }

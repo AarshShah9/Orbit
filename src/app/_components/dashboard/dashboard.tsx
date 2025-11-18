@@ -1,5 +1,7 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
+import Link from 'next/link'
 import {
   PencilSquareIcon,
   QrCodeIcon,
@@ -10,14 +12,15 @@ import {
 import { classNames } from '~/app/helpers/styling'
 
 const navigation = [
-  { name: 'Profile', href: '#', icon: HomeIcon, current: true },
-  { name: 'Friends', href: '#', icon: UserGroupIcon, current: false },
-  { name: 'QR Code', href: '#', icon: QrCodeIcon, current: false },
-  { name: 'Edit Profile', href: '#', icon: PencilSquareIcon, current: false },
-  { name: 'Setup', href: '#', icon: UserIcon, current: false },
+  { name: 'Profile', href: '/profile', icon: HomeIcon },
+  { name: 'Friends', href: '/friends', icon: UserGroupIcon },
+  { name: 'QR Code', href: '/qr-code', icon: QrCodeIcon },
+  { name: 'Edit Profile', href: '/edit-profile', icon: PencilSquareIcon },
+  { name: 'Setup', href: '/setup', icon: UserIcon },
 ]
 
-export default function Dashboard() {
+export default function Dashboard({ children }: { children?: React.ReactNode }) {
+  const pathname = usePathname()
   return (
       <div>
         {/* Static sidebar for desktop */}
@@ -37,28 +40,31 @@ export default function Dashboard() {
                   <ul role="list" className="flex flex-1 flex-col gap-y-7">
                     <li>
                       <ul role="list" className="-mx-2 space-y-1">
-                        {navigation.map((item) => (
-                          <li key={item.name}>
-                            <a
-                              href={item.href}
-                              className={classNames(
-                                item.current
-                                  ? 'bg-white/5 text-white'
-                                  : 'text-gray-400 hover:bg-white/5 hover:text-white',
-                                'group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold',
-                              )}
-                            >
-                              <item.icon
-                                aria-hidden="true"
+                        {navigation.map((item) => {
+                          const isActive = pathname === item.href
+                          return (
+                            <li key={item.name}>
+                              <Link
+                                href={item.href}
                                 className={classNames(
-                                  item.current ? 'text-white' : 'text-gray-400 group-hover:text-white',
-                                  'size-6 shrink-0',
+                                  isActive
+                                    ? 'bg-white/5 text-white'
+                                    : 'text-gray-400 hover:bg-white/5 hover:text-white',
+                                  'group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold',
                                 )}
-                              />
-                              {item.name}
-                            </a>
-                          </li>
-                        ))}
+                              >
+                                <item.icon
+                                  aria-hidden="true"
+                                  className={classNames(
+                                    isActive ? 'text-white' : 'text-gray-400 group-hover:text-white',
+                                    'size-6 shrink-0',
+                                  )}
+                                />
+                                {item.name}
+                              </Link>
+                            </li>
+                          )
+                        })}
                       </ul>
                     </li>
                   </ul>
@@ -98,31 +104,34 @@ export default function Dashboard() {
         {/* Mobile bottom navigation */}
         <nav className="fixed bottom-0 inset-x-0 z-50 bg-[#181818] border-t border-white/10 lg:hidden">
           <div className="flex justify-around items-center px-2 py-3 safe-area-inset-bottom">
-            {navigation.map((item) => (
-              <a
-                key={item.name}
-                href={item.href}
-                className={classNames(
-                  'flex flex-col items-center justify-center gap-1 px-3 py-2 rounded-lg transition-colors min-w-[64px]',
-                  item.current
-                    ? 'text-white bg-white/10'
-                    : 'text-gray-400 hover:text-white hover:bg-white/5'
-                )}
-              >
-                <item.icon
-                  aria-hidden="true"
+            {navigation.map((item) => {
+              const isActive = pathname === item.href
+              return (
+                <Link
+                  key={item.name}
+                  href={item.href}
                   className={classNames(
-                    'size-6 shrink-0',
-                    item.current ? 'text-white' : 'text-gray-400'
+                    'flex flex-col items-center justify-center gap-1 px-3 py-2 rounded-lg transition-colors min-w-[64px]',
+                    isActive
+                      ? 'text-white bg-white/10'
+                      : 'text-gray-400 hover:text-white hover:bg-white/5'
                   )}
-                />
-              </a>
-            ))}
+                >
+                  <item.icon
+                    aria-hidden="true"
+                    className={classNames(
+                      'size-6 shrink-0',
+                      isActive ? 'text-white' : 'text-gray-400'
+                    )}
+                  />
+                </Link>
+              )
+            })}
           </div>
         </nav>
 
         <main className="py-10 pb-24 lg:pb-10 lg:pl-72">
-          <div className="px-4 sm:px-6 lg:px-8">{/* Your content */}</div>
+          <div className="px-4 sm:px-6 lg:px-8">{children}</div>
         </main>
       </div>
   )

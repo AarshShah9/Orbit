@@ -1,14 +1,8 @@
-import { api, HydrateClient } from "~/trpc/server";
-import Dashboard from "./_components/dashboard/dashboard";
+import { redirect } from "next/navigation";
 
-export default async function Home() {
-  const hello = await api.post.hello({ text: "from tRPC" });
-
-  void api.post.getLatest.prefetch();
-
-  return (
-    <HydrateClient>
-        <Dashboard />
-    </HydrateClient>
-  );
+export default function HomePage() {
+    // redirect to profile page
+    redirect("/profile");
+    return <></>;
 }
+

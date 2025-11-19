@@ -130,7 +130,7 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
           </div>
         </nav>
 
-        <main className="py-10 pb-24 lg:pb-10 lg:pl-72">
+        <main className="py-10 pb-24 lg:pb-10 lg:pl-72 bg-[#0f0f0f] min-h-screen">
           <div className="px-4 sm:px-6 lg:px-8">{children}</div>
         </main>
       </div>

@@ -49,6 +49,8 @@ To create the database tables, run:
 npx prisma db migrate dev
 ```
 
+What this does under the hood: Prisma reads `prisma/migrations/*/migration.sql` (generated from `schema.prisma`), creates the database if it does not exist yet, applies each migration in order to build the tables, and then regenerates the Prisma Client in `node_modules/.prisma/client` so the application code matches the DB schema.
+
 ## 5. Seed the database
 
 To populate the database with initial data, run:

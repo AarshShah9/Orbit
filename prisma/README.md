@@ -17,29 +17,21 @@ cd seng513-202510-group-40
 npm i
 ```
 
-## 2. Set up environment variables
+## 2. Start the database through Docker Compose
 
-```bash
-cp .env.example .env
-```
-
-Update the values in `.env` to match your local database configuration.
-
-For local development purposes, you can use the following for `DATABASE_URL`:
-
-```bash
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/seng513?schema=public"
-```
-
-## 3. Start the database through Docker
-
-This only starts the database. It does not the other services (e.g. the web server).
+This only starts the database. It does not start the other services (e.g. the web server).
 
 ```bash
 docker compose up -d postgres
 ```
 
-## 4. Apply the schema
+The `docker-compose.yml` is already wired to use the credentials in `.env` (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`) and builds `DATABASE_URL`. When the app or Prisma tools run inside Docker, they read `DATABASE_URL` from the env and connect to the Postgres service automatically. No extra connection setup required. To run the app and Prisma Studio in containers against the same DB, start everything with:
+
+```bash
+docker compose up -d
+```
+
+## 3. Apply the schema
 
 This project uses Prisma for schema management. The Prisma schema is in [prisma/schema.prisma](prisma/schema.prisma). You can also view the raw SQL queries in [prisma/migrations](prisma/migrations).
 
@@ -51,7 +43,7 @@ npx prisma db migrate dev
 
 What this does under the hood: Prisma reads `prisma/migrations/*/migration.sql` (generated from `schema.prisma`), creates the database if it does not exist yet, applies each migration in order to build the tables, and then regenerates the Prisma Client in `node_modules/.prisma/client` so the application code matches the DB schema.
 
-## 5. Seed the database
+## 4. Seed the database
 
 To populate the database with initial data, run:
 
@@ -73,7 +65,7 @@ This will:
   - 3 profiles
   - 3 follower relationships
 
-## 6. Check out the database
+## 5. Check out the database
 
 You can use the prisma studio to inspect the database:
 

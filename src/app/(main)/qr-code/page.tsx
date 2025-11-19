@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import QRCode from 'react-qr-code';
 import { ClipboardDocumentIcon, CheckIcon } from '@heroicons/react/24/outline';
+import { Spinner } from '~/app/_components/spinner';
 
 export default function QRCodePage() {
   // TODO: Replace with real data from tRPC later
@@ -33,7 +34,7 @@ export default function QRCodePage() {
   if (!profileUrl) {
     return (
       <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center">
-        <div className="text-gray-400">Loading...</div>
+        <Spinner className="size-8 text-gray-400" />
       </div>
     );
   }

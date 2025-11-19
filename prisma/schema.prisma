@@ -14,12 +14,12 @@ enum LinkType {
   FACEBOOK          @map("Facebook")
   PORTFOLIO_WEBSITE @map("Portfolio Website")
 
-  @@map("link_type_enum") // maps Prisma enum to Postgres enum type
+  @@map("link_type_enum")
 }
 
 model Link {
   id       Int      @id @default(autoincrement())
-  linkType LinkType @map("link_type")  // <- removed @db.Enum(...)
+  linkType LinkType @map("link_type")
   url      String
 
   @@map("links")

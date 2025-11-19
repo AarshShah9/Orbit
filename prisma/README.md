@@ -8,15 +8,6 @@ Tech stack: PostgreSQL + Prisma
 - Node.js (LTS)
 - PostgreSQL running locally
 - npm
-- `psql` (optional, for inspecting data)
-
-We assume the following local database configuration (update if needed):
-
-- Host: `localhost`
-- Port: `5432`
-- Database: `seng513`
-- User: `postgres`
-- Password: `postgres`
 
 ## 1. Clone and install dependencies
 

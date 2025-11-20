@@ -99,11 +99,13 @@ docker compose logs -f app
 ### Database Operations
 
 ```bash
-# Database is automatically initialized on startup via db:push
+# Database is automatically initialized on startup via prisma migrate dev
 # To manually re-sync schema (if you change prisma/schema.prisma you will have to reset the container)
-```
 docker compose down -v
 docker compose up --build
+
+# Seed the dev database (run inside the app container so it can reach postgres)
+docker compose exec app npx prisma db seed
 ```
 
 ## 📚 Tech Stack
@@ -117,13 +119,13 @@ docker compose up --build
 ## 🔧 Troubleshooting
 
 ### Database initialization issues
-The database schema is automatically pushed on container startup. If you see errors:
+The database schema is automatically migrated on container startup. If you see errors:
 ```bash
 # Restart the app container
 docker compose restart app
 
-# Or manually push the schema
-docker compose exec app npm run db:push
+# Or manually rerun the dev migrations from inside the container
+docker compose exec app npx prisma migrate dev
 ```
 
 ### Hot-reload not working

@@ -40,8 +40,8 @@ services:
         condition: service_healthy
     command: >
       bash -lc '
-        echo "Syncing schema with prisma db push for dev";
-        npx prisma db push;
+        echo "Applying dev migrations (prisma migrate dev)";
+        npx prisma migrate dev;
         echo "Starting Next in dev mode";
         npm run dev
       '

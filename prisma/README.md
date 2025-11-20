@@ -19,7 +19,7 @@ npm i
 
 ## 2. Start the database through Docker Compose
 
-This only starts the database. It does not start the other services (e.g. the web server).
+This only starts the database. It does not start the other services (i.e. the web server and Prisma Studio).
 
 ```bash
 docker compose up -d postgres
@@ -51,7 +51,7 @@ To populate the database with initial data, run:
 npx prisma db seed
 ```
 
-You can view the seed script in [prisma/seed.ts](prisma/seed.ts). Or you can view the raw SQL version in [prisma/seed.sql](prisma/seed.sql).
+You can view the seed script in [prisma/seed.ts](prisma/seed.ts)
 
 This will:
 
@@ -67,7 +67,7 @@ This will:
 
 ## 5. Check out the database
 
-You can use the prisma studio to inspect the database:
+You can use the prisma studio to inspect the database. It's already running in the container if you started everything with `docker compose up -d`.
 
 ```bash
 npx prisma studio

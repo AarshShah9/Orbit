@@ -2,19 +2,18 @@
 
 Group: 40
 Tech stack: PostgreSQL + Prisma
+Please not that the main README.md in the root of directory already outlines the steps you need to run the application and will automatically run the seeding and migrations, this file here is to mention more specifics about how the database set up works.
 
 ## Prerequisites
 
-- Node.js (LTS)
-- Docker
-- Docker Compose
+- Node.js (LTS): https://nodejs.org/en/download
+- Docker Desktop: https://www.docker.com/products/docker-desktop/
 
 ## 1. Clone and install dependencies
 
 ```bash
 git clone https://csgit.ucalgary.ca/aarsh.shah/seng513-202510-group-40.git
 cd seng513-202510-group-40
-npm i
 ```
 
 ## 2. Start the database through Docker Compose
@@ -31,7 +30,7 @@ For normal development you should start everything together instead:
 docker compose up -d
 ```
 
-The `docker-compose.yml` is already wired to use the credentials in `.env` (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`) and builds `DATABASE_URL`. When the app or Prisma tools run inside Docker, they read `DATABASE_URL` from the env and connect to the Postgres service automatically. No extra connection setup required.
+The `docker-compose.yml` is already wired to use the credentials in `.env` (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`) and builds `DATABASE_URL`. When the app or Prisma tools run inside Docker, they read `DATABASE_URL` from the env and connect to the Postgres service automatically. No extra connection setup required. The main README.md already mentions how to set this up.
 
 ## 3. Apply the schema (done already with `docker compose up`)
 
@@ -69,7 +68,7 @@ This will:
 
 ## 5. Check out the database
 
-You can use the prisma studio to inspect the database. It's already running in the container if you started everything with `docker compose up -d`.
+You can use the prisma studio to inspect the database. It's already running in the container if you started everything with `docker compose up -d`. Thus the following command is not needed to run but is mentioned here as an explanation.
 
 ```bash
 docker compose exec app npx prisma studio

@@ -1,0 +1,208 @@
+import { PrismaClient, LinkType } from '@prisma/client';
+
+const prisma = new PrismaClient();
+
+async function main() {
+  // Match: TRUNCATE ... RESTART IDENTITY;
+  await prisma.$executeRawUnsafe(`
+    TRUNCATE TABLE
+      followers,
+      profiles,
+      interests,
+      users,
+      subcategories,
+      links
+    RESTART IDENTITY CASCADE;
+  `);
+
+  // Subcategories
+  const music = await prisma.subcategory.create({ data: { name: 'Music' } });
+  const techAndStartups = await prisma.subcategory.create({
+    data: { name: 'Tech and Startups' },
+  });
+  const hobbiesAndGames = await prisma.subcategory.create({
+    data: { name: 'Hobbies & Games' },
+  });
+  const careerAndNetworking = await prisma.subcategory.create({
+    data: { name: 'Career & Networking' },
+  });
+
+  // Interests
+  const edm = await prisma.interest.create({
+    data: { subcategoryId: music.id, interestString: 'EDM' },
+  });
+  const indie = await prisma.interest.create({
+    data: { subcategoryId: music.id, interestString: 'Indie' },
+  });
+  const lofi = await prisma.interest.create({
+    data: { subcategoryId: music.id, interestString: 'Lo-fi' },
+  });
+
+  const hackathons = await prisma.interest.create({
+    data: { subcategoryId: techAndStartups.id, interestString: 'Hackathons' },
+  });
+  const startups = await prisma.interest.create({
+    data: { subcategoryId: techAndStartups.id, interestString: 'Startups' },
+  });
+  const aiml = await prisma.interest.create({
+    data: { subcategoryId: techAndStartups.id, interestString: 'AI/ML' },
+  });
+
+  const boardGames = await prisma.interest.create({
+    data: { subcategoryId: hobbiesAndGames.id, interestString: 'Board games' },
+  });
+  const league = await prisma.interest.create({
+    data: {
+      subcategoryId: hobbiesAndGames.id,
+      interestString: 'League of Legends',
+    },
+  });
+  const f1 = await prisma.interest.create({
+    data: { subcategoryId: hobbiesAndGames.id, interestString: 'F1' },
+  });
+
+  const techConfs = await prisma.interest.create({
+    data: {
+      subcategoryId: careerAndNetworking.id,
+      interestString: 'Tech conferences',
+    },
+  });
+  const coffeeChats = await prisma.interest.create({
+    data: {
+      subcategoryId: careerAndNetworking.id,
+      interestString: 'Coffee chats',
+    },
+  });
+  const designMeetups = await prisma.interest.create({
+    data: {
+      subcategoryId: careerAndNetworking.id,
+      interestString: 'Design meetups',
+    },
+  });
+
+  // Links
+  const aaravTwitter = await prisma.link.create({
+    data: {
+      linkType: LinkType.X_TWITTER,
+      url: 'https://x.com/aaravsharma',
+    },
+  });
+
+  const aaravPortfolio = await prisma.link.create({
+    data: {
+      linkType: LinkType.PORTFOLIO_WEBSITE,
+      url: 'https://aaravsharma.dev',
+    },
+  });
+
+  const linaInstagram = await prisma.link.create({
+    data: {
+      linkType: LinkType.INSTAGRAM,
+      url: 'https://instagram.com/linak.design',
+    },
+  });
+
+  const orbitDemoLink = await prisma.link.create({
+    data: {
+      linkType: LinkType.PORTFOLIO_WEBSITE,
+      url: 'https://orbitapp.live/demo',
+    },
+  });
+
+  // Users (with interests + links as Int[] arrays)
+  const aarav = await prisma.user.create({
+    data: {
+      username: 'aarav',
+      email: 'aarav.sharma@gmail.com',
+      interests: [hackathons.id, edm.id, aiml.id],
+      links: [aaravTwitter.id, aaravPortfolio.id],
+    },
+  });
+
+  const lina = await prisma.user.create({
+    data: {
+      username: 'lina',
+      email: 'lina.khan98@gmail.com',
+      interests: [techConfs.id, coffeeChats.id, designMeetups.id],
+      links: [linaInstagram.id],
+    },
+  });
+
+  const orbitDemo = await prisma.user.create({
+    data: {
+      username: 'orbit_demo',
+      email: 'demo@orbitapp.live',
+      interests: [f1.id, indie.id, boardGames.id],
+      links: [orbitDemoLink.id],
+    },
+  });
+
+  // Profiles
+  await prisma.profile.create({
+    data: {
+      userId: aarav.id,
+      firstName: 'Aarav',
+      lastName: 'Sharma',
+      birthday: new Date('2002-05-15'),
+      bio: 'Student who likes hackathons, AI and meeting people at events.',
+      profileImageBannerUrl: 'https://cdn.orbitapp.live/banners/aarav-campus.jpg',
+      profilePhotoUrl: 'https://cdn.orbitapp.live/avatars/aarav-profile.jpg',
+    },
+  });
+
+  await prisma.profile.create({
+    data: {
+      userId: lina.id,
+      firstName: 'Lina',
+      lastName: 'Khan',
+      birthday: new Date('1999-08-09'),
+      bio: 'Regular at tech conferences who enjoys design meetups and good conversations.',
+      profileImageBannerUrl: 'https://cdn.orbitapp.live/banners/lina-conference.jpg',
+      profilePhotoUrl: 'https://cdn.orbitapp.live/avatars/lina-profile.png',
+    },
+  });
+
+  await prisma.profile.create({
+    data: {
+      userId: orbitDemo.id,
+      firstName: 'Orbit',
+      lastName: 'Demo',
+      birthday: null,
+      bio: 'Demo account for trying Orbit features during presentations.',
+      profileImageBannerUrl:
+        'https://cdn.orbitapp.live/banners/orbit-demo-event.jpg',
+      profilePhotoUrl: 'https://cdn.orbitapp.live/avatars/orbit-demo.png',
+    },
+  });
+
+  // Followers
+  await prisma.follower.create({
+    data: {
+      followerId: aarav.id,
+      followeeId: lina.id,
+    },
+  });
+
+  await prisma.follower.create({
+    data: {
+      followerId: lina.id,
+      followeeId: aarav.id,
+    },
+  });
+
+  await prisma.follower.create({
+    data: {
+      followerId: aarav.id,
+      followeeId: orbitDemo.id,
+    },
+  });
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

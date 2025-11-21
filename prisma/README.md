@@ -44,7 +44,14 @@ docker compose exec app npx prisma migrate dev
 
 What this does under the hood: Prisma reads `prisma/migrations/*/migration.sql` (generated from `schema.prisma`), creates the database if it does not exist yet, applies each migration in order to build the tables, and then regenerates the Prisma Client in `node_modules/.prisma/client` so the application code matches the DB schema.
 
-## 4. Seed the database
+## 4. ER Diagram
+
+The following diagram illustrates the PostgreSQL schema used in this project.
+
+![ER Diagram](./assets/ER_Diagram.png)
+
+
+## 5. Seed the database
 
 To populate the database with initial data, run:
 
@@ -66,7 +73,7 @@ This will:
   - 3 profiles
   - 3 follower relationships
 
-## 5. Check out the database
+## 6. Check out the database
 
 You can use the prisma studio to inspect the database. It's already running in the container if you started everything with `docker compose up -d`. Thus the following command is not needed to run but is mentioned here as an explanation.
 

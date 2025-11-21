@@ -75,7 +75,7 @@ This will:
 
 ## 5 Sync Prisma Schema to TS Types
 
-When we add a new migration or make updates to the prisma schema we should also run `npx prisma generate` to sync the TS types in prisma. This is automatically done on `docker compose up` but if we were make changes to the schema while the system is already running we have to destroy the docker container and recreate it to make sure types are synced.
+When we add a new migration or make updates to the prisma schema we should also run `npx prisma generate` to sync the TS types in prisma. This is automatically done on `docker compose up` but if we were make changes to the schema while the system is already running we have to destroy the docker container using `docker compose down` and recreate it (`docker compose up --build`) to make sure types are synced.
 
 ## 6. Check out the database
 

@@ -73,6 +73,10 @@ This will:
   - 3 profiles
   - 3 follower relationships
 
+## 5 Sync Prisma Schema to TS Types
+
+When we add a new migration or make updates to the prisma schema we should also run `npx prisma generate` to sync the TS types in prisma. This is automatically done on `docker compose up` but if we were make changes to the schema while the system is already running we have to destroy the docker container and recreate it to make sure types are synced.
+
 ## 6. Check out the database
 
 You can use the prisma studio to inspect the database. It's already running in the container if you started everything with `docker compose up -d`. Thus the following command is not needed to run but is mentioned here as an explanation.

@@ -2,7 +2,7 @@
 
 Group: 40
 Tech stack: PostgreSQL + Prisma
-Please not that the main README.md in the root of directory already outlines the steps you need to run the application and will automatically run the seeding and migrations, this file here is to mention more specifics about how the database set up works.
+Please not that the main README.md in the root of directory already outlines the steps you need to run the application and will automatically run the seeding and migrations, this file here is to mention more specifics about how the database set up works. Please not that the Prisma ORM handles creation of SQL so the submitted files is a reflection of that. The schema.prisma is the current state of the schema, tables, relationships, etc. And the seed.mjs is the current state of the seeding, which also gets auto generated into SQL.
 
 ## Prerequisites
 
@@ -72,6 +72,10 @@ This will:
   - 3 users (aarav, lina, orbit_demo)
   - 3 profiles
   - 3 follower relationships
+
+## 5 Sync Prisma Schema to TS Types
+
+When we add a new migration or make updates to the prisma schema we should also run `npx prisma generate` to sync the TS types in prisma. This is automatically done on `docker compose up` but if we were make changes to the schema while the system is already running we have to destroy the docker container using `docker compose down` and recreate it (`docker compose up --build`) to make sure types are synced.
 
 ## 6. Check out the database
 

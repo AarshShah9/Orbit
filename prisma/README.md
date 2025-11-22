@@ -2,7 +2,7 @@
 
 Group: 40
 Tech stack: PostgreSQL + Prisma
-Please not that the main README.md in the root of directory already outlines the steps you need to run the application and will automatically run the seeding and migrations, this file here is to mention more specifics about how the database set up works. Please note that the Prisma ORM handles creation of SQL so the submitted files is a reflection of that. The schema.prisma is the current state of the schema, tables, relationships, etc. And the seed.mjs is the current state of the seeding, which also gets auto generated into SQL.
+Please note that the main README.md in the root of directory already outlines the steps you need to run the application and will automatically run the seeding and migrations, this file here is to mention more specifics about how the database set up works. Also note that the Prisma ORM handles creation of SQL so the migration.sql files are a reflection of that. The schema.prisma is the current state of the schema, tables, relationships, etc. And the seed.mjs is the current state of the seeding, which also gets auto generated into SQL.
 
 ## Prerequisites
 

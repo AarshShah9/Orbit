@@ -2,7 +2,7 @@
 
 Group: 40
 Tech stack: PostgreSQL + Prisma
-Please not that the main README.md in the root of directory already outlines the steps you need to run the application and will automatically run the seeding and migrations, this file here is to mention more specifics about how the database set up works. Please not that the Prisma ORM handles creation of SQL so the submitted files is a reflection of that. The schema.prisma is the current state of the schema, tables, relationships, etc. And the seed.mjs is the current state of the seeding, which also gets auto generated into SQL.
+Please not that the main README.md in the root of directory already outlines the steps you need to run the application and will automatically run the seeding and migrations, this file here is to mention more specifics about how the database set up works. Please note that the Prisma ORM handles creation of SQL so the submitted files is a reflection of that. The schema.prisma is the current state of the schema, tables, relationships, etc. And the seed.mjs is the current state of the seeding, which also gets auto generated into SQL.
 
 ## Prerequisites
 
@@ -50,8 +50,19 @@ The following diagram illustrates the PostgreSQL schema used in this project.
 
 ![ER Diagram](./assets/ER_Diagram.png)
 
+## 5. Indexing Optimization
 
-## 5. Seed the database
+The schema includes indexes on foreign key columns to optimize JOIN operations and lookups:
+
+```prisma
+@@index([subcategoryId], name: "interests_subcategory_id_idx")
+@@index([followerId], name: "followers_follower_id_idx")
+@@index([followeeId], name: "followers_followee_id_idx")
+```
+
+These improve performance for querying interests by subcategory and follower/following relationships.
+
+## 6. Seed the database
 
 To populate the database with initial data, run:
 
@@ -73,11 +84,11 @@ This will:
   - 3 profiles
   - 3 follower relationships
 
-## 5 Sync Prisma Schema to TS Types
+## 7. Sync Prisma Schema to TS Types
 
 When we add a new migration or make updates to the prisma schema we should also run `npx prisma generate` to sync the TS types in prisma. This is automatically done on `docker compose up` but if we were make changes to the schema while the system is already running we have to destroy the docker container using `docker compose down` and recreate it (`docker compose up --build`) to make sure types are synced.
 
-## 6. Check out the database
+## 8. Check out the database
 
 You can use the prisma studio to inspect the database. It's already running in the container if you started everything with `docker compose up -d`. Thus the following command is not needed to run but is mentioned here as an explanation.
 

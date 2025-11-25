@@ -88,8 +88,7 @@ export default async function HomePage() {
   );
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function FeatureCard({ icon: Icon, title, description }: { icon: any, title: string, description: string }) {
+function FeatureCard({ icon: Icon, title, description }: { icon: React.ElementType, title: string, description: string }) {
   return (
     <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-8 text-left backdrop-blur-sm transition-all hover:border-indigo-500/50 hover:bg-white/10">
       <div className="mb-4 inline-block rounded-lg bg-indigo-500/20 p-3 text-indigo-400">

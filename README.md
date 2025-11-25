@@ -44,6 +44,73 @@ The fastest way to get started is using Docker. This will set up the entire appl
    - **Application**: http://localhost:3000
    - **Prisma Studio**: http://localhost:5555
 
+### 🔑 Clerk Authentication & Webhook Setup
+
+This application uses [Clerk](https://clerk.com) for authentication with **webhooks** for automatic user synchronization. When a user signs up in Clerk, a webhook automatically creates their record in your database.
+
+#### Step 1: Get Clerk API Keys
+
+1. **Create a Clerk account** at [https://clerk.com](https://clerk.com)
+2. **Create a new application** in the Clerk Dashboard
+3. **Get your API keys** from the **API Keys** page:
+   - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` - Public key (starts with `pk_`)
+   - `CLERK_SECRET_KEY` - Secret key (starts with `sk_`)
+
+#### Step 2: Set Up ngrok (One-Time Setup)
+
+ngrok is automatically included in Docker and will expose your local server to the internet for Clerk webhooks.
+
+1. **Create a free ngrok account:**
+   - Visit [https://dashboard.ngrok.com/signup](https://dashboard.ngrok.com/signup)
+
+2. **Get your authtoken:**
+   - Visit [https://dashboard.ngrok.com/get-started/your-authtoken](https://dashboard.ngrok.com/get-started/your-authtoken)
+   - Copy your authtoken
+
+3. **Create a static domain** (free with account):
+   - Visit [https://dashboard.ngrok.com/domains](https://dashboard.ngrok.com/domains)
+   - Click "Create Domain" or "New Domain"
+   - You'll get a domain like: `my-orbit-app.ngrok-free.app`
+   - Copy your static domain
+
+4. **Add to `.env` file:**
+   ```bash
+   NGROK_AUTHTOKEN=your_authtoken_here
+   NGROK_URL=your-domain.ngrok-free.app
+   ```
+
+#### Step 3: Configure Clerk Webhook
+
+1. **Go to Clerk Dashboard** → Your App → **Webhooks**
+2. **Click "Add Endpoint"**
+3. **Enter your webhook URL** using your ngrok domain from `.env`:
+   ```
+   https://YOUR-NGROK-DOMAIN/api/webhooks/clerk
+   ```
+   Example: `https://my-orbit-app.ngrok-free.app/api/webhooks/clerk`
+
+4. **Subscribe to these events:**
+   - ✅ `user.created`
+   - ✅ `user.updated`
+   - ✅ `user.deleted`
+
+6. **Copy the Signing Secret:**
+   - After creating the endpoint, click on it
+   - Copy the **Signing Secret** (starts with `whsec_`)
+
+#### Step 4: Add Webhook Secret to Environment
+
+Add the signing secret to your `.env` file:
+
+```bash
+# Existing Clerk keys
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+CLERK_SECRET_KEY=sk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+# Add this new key
+CLERK_WEBHOOK_SIGNING_SECRET=whsec_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+```
+
 ### 🔐 Password Strategy
 
 We use a `.env` file approach for managing secrets:
@@ -111,6 +178,7 @@ docker compose exec app npx prisma db seed
 ## 📚 Tech Stack
 
 - [Next.js](https://nextjs.org) - React framework
+- [Clerk](https://clerk.com) - Authentication & user management
 - [Prisma](https://prisma.io) - Database ORM
 - [PostgreSQL](https://www.postgresql.org/) - Database
 - [tRPC](https://trpc.io) - End-to-end typesafe APIs

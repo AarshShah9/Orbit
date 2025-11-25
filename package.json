@@ -21,6 +21,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@clerk/nextjs": "^6.35.4",
     "@headlessui/react": "^2.2.9",
     "@heroicons/react": "^2.2.0",
     "@prisma/client": "^6.5.0",
@@ -35,6 +36,7 @@
     "react-qr-code": "^2.0.18",
     "server-only": "^0.0.1",
     "superjson": "^2.2.1",
+    "svix": "^1.81.0",
     "zod": "^3.24.2"
   },
   "devDependencies": {

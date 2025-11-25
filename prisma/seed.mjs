@@ -112,6 +112,7 @@ async function main() {
   // Users (with interests + links as Int[] arrays)
   const aarav = await prisma.user.create({
     data: {
+      clerkId: 'user_seed_aarav_2024',
       username: 'aarav',
       email: 'aarav.sharma@gmail.com',
       interests: [hackathons.id, edm.id, aiml.id],
@@ -121,6 +122,7 @@ async function main() {
 
   const lina = await prisma.user.create({
     data: {
+      clerkId: 'user_seed_lina_2024',
       username: 'lina',
       email: 'lina.khan98@gmail.com',
       interests: [techConfs.id, coffeeChats.id, designMeetups.id],
@@ -130,6 +132,7 @@ async function main() {
 
   const orbitDemo = await prisma.user.create({
     data: {
+      clerkId: 'user_seed_orbit_demo_2024',
       username: 'orbit_demo',
       email: 'demo@orbitapp.live',
       interests: [f1.id, indie.id, boardGames.id],

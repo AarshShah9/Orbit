@@ -2,7 +2,7 @@
 
 This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
 
-## 🚀 Quick Start with Docker
+## Quick Start with Docker
 
 The fastest way to get started is using Docker. This will set up the entire application including the database in isolated containers.
 
@@ -44,7 +44,7 @@ The fastest way to get started is using Docker. This will set up the entire appl
    - **Application**: http://localhost:3000
    - **Prisma Studio**: http://localhost:5555
 
-### 🔑 Clerk Authentication & Webhook Setup
+### Clerk Authentication & Webhook Setup
 
 This application uses [Clerk](https://clerk.com) for authentication with **webhooks** for automatic user synchronization. When a user signs up in Clerk, a webhook automatically creates their record in your database.
 
@@ -90,9 +90,9 @@ ngrok is automatically included in Docker and will expose your local server to t
    Example: `https://my-orbit-app.ngrok-free.app/api/webhooks/clerk`
 
 4. **Subscribe to these events:**
-   - ✅ `user.created`
-   - ✅ `user.updated`
-   - ✅ `user.deleted`
+   - `user.created`
+   - `user.updated`
+   - `user.deleted`
 
 6. **Copy the Signing Secret:**
    - After creating the endpoint, click on it
@@ -111,7 +111,7 @@ CLERK_SECRET_KEY=sk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 CLERK_WEBHOOK_SIGNING_SECRET=whsec_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-### 🔐 Password Strategy
+### Password Strategy
 
 We use a `.env` file approach for managing secrets:
 
@@ -127,7 +127,7 @@ We use a `.env` file approach for managing secrets:
 **For Team Members:**
 Each developer maintains their own `.env` file locally. The `.env.example` serves as documentation for what variables are needed.
 
-## 🐳 Docker Commands Reference
+## Docker Commands Reference
 
 ### Development vs Production
 
@@ -175,7 +175,7 @@ docker compose up --build
 docker compose exec app npx prisma db seed
 ```
 
-## 📚 Tech Stack
+## Tech Stack
 
 - [Next.js](https://nextjs.org) - React framework
 - [Clerk](https://clerk.com) - Authentication & user management
@@ -184,7 +184,7 @@ docker compose exec app npx prisma db seed
 - [tRPC](https://trpc.io) - End-to-end typesafe APIs
 - [Tailwind CSS](https://tailwindcss.com) - Styling
 
-## 🔧 Troubleshooting
+## Troubleshooting
 
 ### Database initialization issues
 The database schema is automatically migrated on container startup. If you see errors:

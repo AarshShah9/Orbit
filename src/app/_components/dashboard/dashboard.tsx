@@ -9,6 +9,7 @@ import {
   UserGroupIcon,
   UserIcon,
 } from '@heroicons/react/24/outline'
+import { UserButton } from '@clerk/nextjs'
 import { classNames } from '~/app/helpers/styling'
 
 const navigation = [
@@ -70,18 +71,16 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
                   </ul>
                 </li>
                 <li className="-mx-6 mt-auto">
-                  <a
-                    href="#"
-                    className="flex items-center gap-x-4 px-6 py-3 text-sm/6 font-semibold text-white hover:bg-white/5"
-                  >
-                    <img
-                      alt=""
-                      src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
-                      className="size-8 rounded-full bg-gray-800 outline -outline-offset-1 outline-white/10"
+                  <div className="flex items-center gap-x-4 px-6 py-3">
+                    <UserButton
+                      appearance={{
+                        elements: {
+                          avatarBox: "size-8",
+                          userButtonPopoverCard: "bg-gray-900",
+                        },
+                      }}
                     />
-                    <span className="sr-only">Your profile</span>
-                    <span aria-hidden="true">Tom Cook</span>
-                  </a>
+                  </div>
                 </li>
               </ul>
             </nav>
@@ -91,14 +90,14 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
         {/* Mobile top bar */}
         <div className="sticky top-0 z-40 flex items-center gap-x-6 bg-[#181818] px-4 py-4 after:pointer-events-none after:absolute after:inset-0 after:border-b after:border-white/10 after:bg-black/10 sm:px-6 lg:hidden">
           <div className="flex-1 text-sm/6 font-semibold text-white">Orbit</div>
-          <a href="#">
-            <span className="sr-only">Your profile</span>
-            <img
-              alt=""
-              src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
-              className="size-8 rounded-full bg-gray-800 outline -outline-offset-1 outline-white/10"
-            />
-          </a>
+          <UserButton
+            appearance={{
+              elements: {
+                avatarBox: "size-8",
+                userButtonPopoverCard: "bg-gray-900",
+              },
+            }}
+          />
         </div>
 
         {/* Mobile bottom navigation */}

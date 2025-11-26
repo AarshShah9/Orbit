@@ -3,21 +3,21 @@
 import { useState, useEffect } from 'react';
 import QRCode from 'react-qr-code';
 import { ClipboardDocumentIcon, CheckIcon } from '@heroicons/react/24/outline';
+import { api } from '~/trpc/react';
+import { LoadingSpinner } from '~/app/_components/ui/loading-spinner';
+import { ErrorMessage } from '~/app/_components/ui/error-message';
 
 export default function QRCodePage() {
-  // TODO: Replace with real data from tRPC later
-  const mockUser = {
-    id: '123',
-    username: 'anthonydam',
-  };
-
+  const { data: user, isLoading, error } = api.user.getCurrentUser.useQuery();
   const [copied, setCopied] = useState(false);
   const [profileUrl, setProfileUrl] = useState('');
 
   // Generate the profile URL on client side only to avoid hydration mismatch
   useEffect(() => {
-    setProfileUrl(`${window.location.origin}/profile/public/${mockUser.id}`);
-  }, [mockUser.id]);
+    if (user) {
+      setProfileUrl(`${window.location.origin}/profile/public/${user.id}`);
+    }
+  }, [user]);
 
   const handleCopyUrl = async () => {
     try {
@@ -29,13 +29,19 @@ export default function QRCodePage() {
     }
   };
 
-  // Show loading state while URL is being generated
+  // Show loading state
+  if (isLoading || !user) {
+    return <LoadingSpinner message="Loading your QR code..." />;
+  }
+
+  // Show error state
+  if (error) {
+    return <ErrorMessage message="Failed to load user data" details={error.message} />;
+  }
+
+  // Wait for profileUrl to be generated
   if (!profileUrl) {
-    return (
-      <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center">
-        <div className="text-gray-400">Loading...</div>
-      </div>
-    );
+    return <LoadingSpinner message="Generating QR code..." />;
   }
 
   return (
@@ -63,7 +69,7 @@ export default function QRCodePage() {
 
             {/* Username */}
             <div className="text-xl font-semibold text-white">
-              @{mockUser.username}
+              @{user.username}
             </div>
 
             {/* URL with Copy Button */}

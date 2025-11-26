@@ -17,8 +17,8 @@ RUN npm ci
 # Stage 2: Development - For local development with hot reload
 FROM base AS development
 
-# Install PostgreSQL client for debugging in development
-RUN apk add --no-cache postgresql-client
+# Install PostgreSQL client and wget for health checks in development
+RUN apk add --no-cache postgresql-client wget
 
 # In development, source code is mounted via volume for hot reload
 CMD ["npm", "run", "dev"]

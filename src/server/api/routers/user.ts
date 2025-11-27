@@ -3,7 +3,6 @@ import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 
 const updateProfileSchema = z.object({
-  username: z.string().min(3, "Username must be at least 3 characters").max(50),
   firstName: z.string().max(100).optional().nullable(),
   lastName: z.string().max(100).optional().nullable(),
   birthday: z.date().optional().nullable(),
@@ -69,26 +68,10 @@ export const userRouter = createTRPCRouter({
         });
       }
 
-      // Check username uniqueness (exclude current user)
-      const existingUser = await ctx.db.user.findFirst({
-        where: {
-          username: input.username,
-          NOT: { clerkId: ctx.userId },
-        },
-      });
-
-      if (existingUser) {
-        throw new TRPCError({
-          code: "CONFLICT",
-          message: "Username is already taken",
-        });
-      }
-
       // Update user and profile in a transaction
       return ctx.db.user.update({
         where: { clerkId: ctx.userId },
         data: {
-          username: input.username,
           profile: {
             upsert: {
               create: {

@@ -96,8 +96,6 @@ export async function POST(req: Request) {
             clerkId: id,
             email: primaryEmail.email_address,
             username: finalUsername,
-            interests: [],
-            links: [],
           },
         });
 

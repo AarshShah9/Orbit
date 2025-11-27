@@ -22,23 +22,24 @@ model Link {
   linkType LinkType @map("link_type")
   url      String
 
+  users UserLink[]
+
   @@map("links")
 }
-
 
 model User {
   id        Int      @id @default(autoincrement())
   clerkId   String   @unique @map("clerk_id") @db.VarChar(255)
   username  String   @unique @db.VarChar(50)
   email     String   @unique @db.VarChar(255)
-  interests Int[]
-  links     Int[]
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  profile   Profile?
-  followers Follower[] @relation("followers_follower")
-  following Follower[] @relation("followers_followee")
+  profile      Profile?
+  followers    Follower[]     @relation("followers_follower")
+  following    Follower[]     @relation("followers_followee")
+  userLinks    UserLink[]
+  userInterests UserInterest[]
 
   @@map("users")
 }
@@ -71,7 +72,8 @@ model Interest {
   subcategoryId  Int    @map("subcategory_id")
   interestString String @map("interest_string") @db.VarChar(255)
 
-  subcategory Subcategory @relation(fields: [subcategoryId], references: [id], onDelete: Cascade)
+  subcategory   Subcategory    @relation(fields: [subcategoryId], references: [id], onDelete: Cascade)
+  userInterests UserInterest[]
 
   @@index([subcategoryId], name: "interests_subcategory_id_idx")
 
@@ -91,4 +93,32 @@ model Follower {
   @@index([followeeId], name: "followers_followee_id_idx")
 
   @@map("followers")
+}
+
+model UserLink {
+  userId Int  @map("user_id")
+  linkId Int  @map("link_id")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)
+
+  @@id([userId, linkId])
+  @@index([userId], name: "user_links_user_id_idx")
+  @@index([linkId], name: "user_links_link_id_idx")
+
+  @@map("user_links")
+}
+
+model UserInterest {
+  userId     Int @map("user_id")
+  interestId Int @map("interest_id")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interest Interest @relation(fields: [interestId], references: [id], onDelete: Cascade)
+
+  @@id([userId, interestId])
+  @@index([userId], name: "user_interests_user_id_idx")
+  @@index([interestId], name: "user_interests_interest_id_idx")
+
+  @@map("user_interests")
 }

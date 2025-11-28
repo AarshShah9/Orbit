@@ -10,7 +10,7 @@ import {
   UserIcon,
 } from '@heroicons/react/24/outline'
 import { UserButton } from '@clerk/nextjs'
-import { classNames } from '~/app/helpers/styling'
+import { cn } from '~/lib/utils'
 
 const navigation = [
   { name: 'Profile', href: '/profile', icon: HomeIcon },
@@ -47,7 +47,7 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
                             <li key={item.name}>
                               <Link
                                 href={item.href}
-                                className={classNames(
+                                className={cn(
                                   isActive
                                     ? 'bg-white/5 text-white'
                                     : 'text-gray-400 hover:bg-white/5 hover:text-white',
@@ -56,7 +56,7 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
                               >
                                 <item.icon
                                   aria-hidden="true"
-                                  className={classNames(
+                                  className={cn(
                                     isActive ? 'text-white' : 'text-gray-400 group-hover:text-white',
                                     'size-6 shrink-0',
                                   )}
@@ -109,7 +109,7 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
                 <Link
                   key={item.name}
                   href={item.href}
-                  className={classNames(
+                  className={cn(
                     'flex flex-col items-center justify-center gap-1 px-3 py-2 rounded-lg transition-colors min-w-[64px]',
                     isActive
                       ? 'text-white bg-white/10'
@@ -118,7 +118,7 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
                 >
                   <item.icon
                     aria-hidden="true"
-                    className={classNames(
+                    className={cn(
                       'size-6 shrink-0',
                       isActive ? 'text-white' : 'text-gray-400'
                     )}

@@ -32,6 +32,7 @@ services:
       NODE_ENV: development
       NEXT_TELEMETRY_DISABLED: "1"
       DATABASE_URL: postgresql://${POSTGRES_USER:-orbit}:${POSTGRES_PASSWORD:-dev_password_change_in_prod}@postgres:5432/${POSTGRES_DB:-orbit_db}?schema=public
+      SEED_DB: ${SEED_DB:-false}
     volumes:
       - .:/app
       - app-node-modules:/app/node_modules
@@ -42,6 +43,12 @@ services:
       bash -lc '
         echo "Applying dev migrations (prisma migrate dev)";
         npx prisma migrate dev;
+        if [ "$SEED_DB" = "true" ]; then
+          echo "Seeding database...";
+          node prisma/seed.mjs;
+        else
+          echo "Skipping database seeding (set SEED_DB=true to enable)";
+        fi;
         echo "Starting Next in dev mode";
         npm run dev
       '

@@ -96,12 +96,9 @@ export async function POST(req: Request) {
             clerkId: id,
             email: primaryEmail.email_address,
             username: finalUsername,
-            interests: [],
-            links: [],
           },
         });
 
-        // Optionally create profile if we have name data
         if (first_name || last_name) {
           await db.profile.create({
             data: {
@@ -113,6 +110,101 @@ export async function POST(req: Request) {
         }
 
         console.log(`[Clerk Webhook] Created user: ${user.username} (${user.clerkId})`);
+        break;
+      }
+
+      case 'user.updated': {
+        const { id, email_addresses, username, first_name, last_name } = evt.data;
+        
+        // Get primary email
+        const primaryEmail = email_addresses.find(
+          (email) => email.id === evt.data.primary_email_address_id
+        );
+
+        if (!primaryEmail) {
+          console.error('[Clerk Webhook] No primary email found for user');
+          return NextResponse.json(
+            { error: 'No primary email found' },
+            { status: 400 }
+          );
+        }
+
+        // Find existing user by clerkId
+        const existingUser = await db.user.findUnique({
+          where: { clerkId: id },
+          include: { profile: true }
+        });
+
+        if (!existingUser) {
+          console.error('[Clerk Webhook] User not found for update');
+          return NextResponse.json(
+            { error: 'User not found' },
+            { status: 404 }
+          );
+        }
+
+        // Prepare update data
+        const updateData: { email?: string; username?: string } = {};
+        
+        // Update email if changed
+        if (primaryEmail.email_address !== existingUser.email) {
+          updateData.email = primaryEmail.email_address;
+        }
+
+        // Update username if changed and ensure uniqueness
+        if (username && username !== existingUser.username) {
+          let finalUsername = username;
+          let suffix = 1;
+          
+          // Check if username is taken by another user
+          while (true) {
+            const userWithUsername = await db.user.findUnique({ 
+              where: { username: finalUsername } 
+            });
+            
+            if (!userWithUsername || userWithUsername.id === existingUser.id) {
+              break;
+            }
+            
+            finalUsername = `${username}${suffix}`;
+            suffix++;
+          }
+          
+          updateData.username = finalUsername;
+        }
+
+        // Update user if there are changes
+        if (Object.keys(updateData).length > 0) {
+          await db.user.update({
+            where: { id: existingUser.id },
+            data: updateData,
+          });
+        }
+
+        // Update or create profile
+        if (first_name !== undefined || last_name !== undefined) {
+          if (existingUser.profile) {
+            // Update existing profile
+            await db.profile.update({
+              where: { userId: existingUser.id },
+              data: {
+                firstName: first_name || null,
+                lastName: last_name || null,
+              },
+            });
+          } else {
+            // Create new profile if it doesn't exist
+            await db.profile.create({
+              data: {
+                userId: existingUser.id,
+                firstName: first_name || null,
+                lastName: last_name || null,
+              },
+            });
+          }
+        }
+
+        console.log(`[Clerk Webhook] Updated user: ${updateData.username || existingUser.username} (${id})`);
         break;
       }
 

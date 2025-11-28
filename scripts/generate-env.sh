@@ -99,6 +99,9 @@ NGROK_URL=${NGROK_URL}
 
 # Next.js Configuration (optional)
 # NEXT_PUBLIC_APP_URL=http://localhost:3000
+
+# Seed the DB
+SEED_DB=false
 EOF
 
 echo -e "${GREEN}✓ .env file created successfully!${NC}"

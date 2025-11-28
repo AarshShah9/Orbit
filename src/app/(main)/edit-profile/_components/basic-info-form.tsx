@@ -1,30 +1,38 @@
 "use client";
 
+import { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
 import { Card, CardContent, CardHeader } from "~/app/_components/ui/card";
 import { FormField, FormInput, FormTextarea, DisplayField } from "~/app/_components/ui/form-field";
 import { Button } from "~/app/_components/ui/button";
-import { profileFormSchema, type ProfileFormData, type UserProfile } from "./types";
+import { LoadingSpinner } from "~/app/_components/ui/loading-spinner";
+import { Alert } from "~/app/_components/ui/alert";
+import { api } from "~/trpc/react";
+import { profileFormSchema, type ProfileFormData } from "./types";
 
-interface BasicInfoFormProps {
-  user: UserProfile;
-  isEditing: boolean;
-  isPending: boolean;
-  onEdit: () => void;
-  onCancel: () => void;
-  onSubmit: (data: ProfileFormData) => void;
-}
+export function BasicInfoForm() {
+  const [isEditing, setIsEditing] = useState(false);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-export function BasicInfoForm({
-  user,
-  isEditing,
-  isPending,
-  onEdit,
-  onCancel,
-  onSubmit,
-}: BasicInfoFormProps) {
+  const { data: user, isLoading, isFetching } = api.user.getCurrentUser.useQuery();
+  const utils = api.useUtils();
+
+  const updateProfile = api.user.updateProfile.useMutation({
+    onSuccess: () => {
+      void utils.user.getCurrentUser.invalidate();
+      setSuccessMessage("Profile updated successfully!");
+      setIsEditing(false);
+      setTimeout(() => setSuccessMessage(null), 3000);
+    },
+    onError: (error) => {
+      setErrorMessage(error.message);
+      setTimeout(() => setErrorMessage(null), 5000);
+    },
+  });
+
   const {
     register,
     handleSubmit,
@@ -34,56 +42,77 @@ export function BasicInfoForm({
   } = useForm<ProfileFormData>({
     resolver: zodResolver(profileFormSchema),
     values: {
-      firstName: user.profile?.firstName ?? "",
-      lastName: user.profile?.lastName ?? "",
-      birthday: user.profile?.birthday ? new Date(user.profile.birthday) : null,
-      bio: user.profile?.bio ?? "",
+      firstName: user?.profile?.firstName ?? "",
+      lastName: user?.profile?.lastName ?? "",
+      birthday: user?.profile?.birthday ? new Date(user.profile.birthday) : null,
+      bio: user?.profile?.bio ?? "",
     },
   });
 
+  const handleFormSubmit = (data: ProfileFormData) => {
+    setSuccessMessage(null);
+    setErrorMessage(null);
+    updateProfile.mutate({
+      firstName: data.firstName || null,
+      lastName: data.lastName || null,
+      birthday: data.birthday ?? null,
+      bio: data.bio || null,
+    });
+  };
+
   const handleCancel = () => {
     reset();
-    onCancel();
+    setIsEditing(false);
+    setSuccessMessage(null);
+    setErrorMessage(null);
   };
 
   const displayName =
-    [user.profile?.firstName, user.profile?.lastName].filter(Boolean).join(" ") ||
-    user.username ||
+    [user?.profile?.firstName, user?.profile?.lastName].filter(Boolean).join(" ") ||
+    user?.username ||
     "—";
 
-  return (
-    <Card>
-      <CardContent>
-        <CardHeader
-          title="Basic Information"
-          action={
-            !isEditing && (
-              <Button
-                type="button"
-                onClick={onEdit}
-                className="rounded-lg border border-white/20 bg-white px-4 py-2 text-black hover:bg-gray-100"
-              >
-                Edit
-              </Button>
-            )
-          }
-          className="mb-6"
-        />
+  const showLoading = isLoading || (isFetching && !isEditing);
 
-        {isEditing ? (
-          <EditForm
-            register={register}
-            control={control}
-            errors={errors}
-            isPending={isPending}
-            onSubmit={handleSubmit(onSubmit)}
-            onCancel={handleCancel}
+  return (
+    <>
+      {successMessage && <Alert variant="success" message={successMessage} />}
+      {errorMessage && <Alert variant="error" message={errorMessage} />}
+      <Card>
+        <CardContent>
+          <CardHeader
+            title="Basic Information"
+            action={
+              !showLoading && !isEditing && (
+                <Button
+                  type="button"
+                  onClick={() => setIsEditing(true)}
+                  className="rounded-lg border border-white/20 bg-white px-4 py-2 text-black hover:bg-gray-100"
+                >
+                  Edit
+                </Button>
+              )
+            }
+            className="mb-6"
           />
-        ) : (
-          <ViewMode user={user} displayName={displayName} />
-        )}
-      </CardContent>
-    </Card>
+
+          {showLoading ? (
+            <LoadingSpinner message="" className="min-h-[200px]" />
+          ) : isEditing ? (
+            <EditForm
+              register={register}
+              control={control}
+              errors={errors}
+              isPending={updateProfile.isPending}
+              onSubmit={handleSubmit(handleFormSubmit)}
+              onCancel={handleCancel}
+            />
+          ) : (
+            <ViewMode user={user} displayName={displayName} />
+          )}
+        </CardContent>
+      </Card>
+    </>
   );
 }
 
@@ -179,23 +208,32 @@ function EditForm({
   );
 }
 
+interface UserData {
+  username?: string | null;
+  profile?: {
+    firstName?: string | null;
+    lastName?: string | null;
+    birthday?: Date | null;
+    bio?: string | null;
+  } | null;
+}
+
 interface ViewModeProps {
-  user: UserProfile;
+  user?: UserData | null;
   displayName: string;
 }
 
 function ViewMode({ user, displayName }: ViewModeProps) {
-  const formattedBirthday = user.profile?.birthday
+  const formattedBirthday = user?.profile?.birthday
     ? format(new Date(user.profile.birthday), "MMMM d, yyyy")
     : null;
 
   return (
     <div className="space-y-5">
       <DisplayField label="Name" value={displayName} />
-      <DisplayField label="Username - To Change this Use the Profile Button" value={user.username} />
+      <DisplayField label="Username - To Change this Use the Profile Button" value={user?.username} />
       <DisplayField label="Birthday" value={formattedBirthday} />
-      <DisplayField label="Bio" value={user.profile?.bio} />
+      <DisplayField label="Bio" value={user?.profile?.bio} />
     </div>
   );
 }
-

@@ -19,39 +19,29 @@ const removeSocialLinkSchema = z.object({
   linkId: z.number(),
 });
 
+const searchSchema = z.object({
+  query: z.string().min(1).max(100),
+});
+
+const addUserInterestSchema = z.object({
+  interestName: z.string().min(1).max(255).trim(),
+  subcategoryName: z.string().min(1).max(100).trim(),
+});
+
+const removeUserInterestSchema = z.object({
+  interestId: z.number(),
+});
+
 export const userRouter = createTRPCRouter({
   /**
-   * Get current authenticated user from database
-   * This is the main query used throughout the app
+   * Get current authenticated user with profile from database
+   * Returns only user and profile data
    */
   getCurrentUser: protectedProcedure.query(async ({ ctx }) => {
     const user = await ctx.db.user.findUnique({
       where: { clerkId: ctx.userId },
       include: {
         profile: true,
-        followers: {
-          include: {
-            follower: {
-              include: {
-                profile: true,
-              },
-            },
-          },
-        },
-        following: {
-          include: {
-            followee: {
-              include: {
-                profile: true,
-              },
-            },
-          },
-        },
-        userLinks: {
-          include: {
-            link: true,
-          },
-        },
       },
     });
 
@@ -63,6 +53,60 @@ export const userRouter = createTRPCRouter({
     }
 
     return user;
+  }),
+
+  /**
+   * Get current user's social links
+   */
+  getUserLinks: protectedProcedure.query(async ({ ctx }) => {
+    const user = await ctx.db.user.findUnique({
+      where: { clerkId: ctx.userId },
+      select: {
+        userLinks: {
+          include: {
+            link: true,
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      throw new TRPCError({
+        code: "NOT_FOUND",
+        message: "User not found",
+      });
+    }
+
+    return user.userLinks;
+  }),
+
+  /**
+   * Get current user's interests
+   */
+  getUserInterests: protectedProcedure.query(async ({ ctx }) => {
+    const user = await ctx.db.user.findUnique({
+      where: { clerkId: ctx.userId },
+      select: {
+        userInterests: {
+          include: {
+            interest: {
+              include: {
+                subcategory: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      throw new TRPCError({
+        code: "NOT_FOUND",
+        message: "User not found",
+      });
+    }
+
+    return user.userInterests;
   }),
 
   /**
@@ -171,6 +215,171 @@ export const userRouter = createTRPCRouter({
       // Also delete the orphaned link
       await ctx.db.link.delete({
         where: { id: input.linkId },
+      });
+
+      return { success: true };
+    }),
+
+  /**
+   * Search for existing interests (for autocomplete)
+   */
+  searchInterests: protectedProcedure
+    .input(searchSchema)
+    .query(async ({ ctx, input }) => {
+      const interests = await ctx.db.interest.findMany({
+        where: {
+          interestString: {
+            contains: input.query,
+            mode: "insensitive",
+          },
+        },
+        include: {
+          subcategory: true,
+          _count: {
+            select: { userInterests: true },
+          },
+        },
+        orderBy: {
+          userInterests: {
+            _count: "desc",
+          },
+        },
+        take: 10,
+      });
+
+      return interests;
+    }),
+
+  /**
+   * Search for existing subcategories (for autocomplete)
+   */
+  searchSubcategories: protectedProcedure
+    .input(searchSchema)
+    .query(async ({ ctx, input }) => {
+      const subcategories = await ctx.db.subcategory.findMany({
+        where: {
+          name: {
+            contains: input.query,
+            mode: "insensitive",
+          },
+        },
+        orderBy: {
+          interests: {
+            _count: "desc",
+          },
+        },
+        take: 10,
+      });
+
+      return subcategories;
+    }),
+
+  /**
+   * Add an interest to the current user
+   * Creates subcategory and interest if they don't exist (case-insensitive)
+   */
+  addUserInterest: protectedProcedure
+    .input(addUserInterestSchema)
+    .mutation(async ({ ctx, input }) => {
+      const currentUser = await ctx.db.user.findUnique({
+        where: { clerkId: ctx.userId },
+      });
+
+      if (!currentUser) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "User not found",
+        });
+      }
+
+      // Find or create subcategory (case-insensitive)
+      let subcategory = await ctx.db.subcategory.findFirst({
+        where: {
+          name: {
+            equals: input.subcategoryName,
+            mode: "insensitive",
+          },
+        },
+      });
+
+      if (!subcategory) {
+        subcategory = await ctx.db.subcategory.create({
+          data: { name: input.subcategoryName },
+        });
+      }
+
+      // Find or create interest under this subcategory (case-insensitive)
+      let interest = await ctx.db.interest.findFirst({
+        where: {
+          subcategoryId: subcategory.id,
+          interestString: {
+            equals: input.interestName,
+            mode: "insensitive",
+          },
+        },
+      });
+
+      if (!interest) {
+        interest = await ctx.db.interest.create({
+          data: {
+            subcategoryId: subcategory.id,
+            interestString: input.interestName,
+          },
+        });
+      }
+
+      // Check if user already has this interest
+      const existingUserInterest = await ctx.db.userInterest.findUnique({
+        where: {
+          userId_interestId: {
+            userId: currentUser.id,
+            interestId: interest.id,
+          },
+        },
+      });
+
+      if (existingUserInterest) {
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "You already have this interest",
+        });
+      }
+
+      // Link interest to user
+      await ctx.db.userInterest.create({
+        data: {
+          userId: currentUser.id,
+          interestId: interest.id,
+        },
+      });
+
+      return { interest, subcategory };
+    }),
+
+  /**
+   * Remove an interest from the current user
+   */
+  removeUserInterest: protectedProcedure
+    .input(removeUserInterestSchema)
+    .mutation(async ({ ctx, input }) => {
+      const currentUser = await ctx.db.user.findUnique({
+        where: { clerkId: ctx.userId },
+      });
+
+      if (!currentUser) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "User not found",
+        });
+      }
+
+      await ctx.db.userInterest.delete({
+        where: {
+          userId_interestId: {
+            userId: currentUser.id,
+            interestId: input.interestId,
+          },
+        },
       });
 
       return { success: true };

@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { type LinkType } from "@prisma/client";
 import { api } from "~/trpc/react";
 import { LoadingSpinner } from "~/app/_components/ui/loading-spinner";
 import { ErrorMessage } from "~/app/_components/ui/error-message";
 import { Alert } from "~/app/_components/ui/alert";
 import { CoverImageSection } from "./_components/cover-image-section";
 import { BasicInfoForm } from "./_components/basic-info-form";
+import { SocialLinksSection } from "./_components/social-links-section";
 import { type ProfileFormData } from "./_components/types";
 
 export default function EditProfilePage() {
@@ -27,6 +29,22 @@ export default function EditProfilePage() {
     },
   });
 
+  const addSocialLink = api.user.addSocialLink.useMutation({
+    onSuccess: () => {
+      void utils.user.getCurrentUser.invalidate();
+      setSuccessMessage("Social link added!");
+      setTimeout(() => setSuccessMessage(null), 3000);
+    },
+  });
+
+  const removeSocialLink = api.user.removeSocialLink.useMutation({
+    onSuccess: () => {
+      void utils.user.getCurrentUser.invalidate();
+      setSuccessMessage("Social link removed!");
+      setTimeout(() => setSuccessMessage(null), 3000);
+    },
+  });
+
   const handleSubmit = (data: ProfileFormData) => {
     setSuccessMessage(null);
     updateProfile.mutate({
@@ -40,6 +58,16 @@ export default function EditProfilePage() {
   const handleCancelEdit = () => {
     setIsEditing(false);
     setSuccessMessage(null);
+  };
+
+  const handleAddSocialLink = (data: { linkType: LinkType; url: string }) => {
+    setSuccessMessage(null);
+    addSocialLink.mutate(data);
+  };
+
+  const handleRemoveSocialLink = (linkId: number) => {
+    setSuccessMessage(null);
+    removeSocialLink.mutate({ linkId });
   };
 
   if (isLoading) {
@@ -64,6 +92,12 @@ export default function EditProfilePage() {
       {updateProfile.error && (
         <Alert variant="error" message={updateProfile.error.message} />
       )}
+      {addSocialLink.error && (
+        <Alert variant="error" message={addSocialLink.error.message} />
+      )}
+      {removeSocialLink.error && (
+        <Alert variant="error" message={removeSocialLink.error.message} />
+      )}
       <CoverImageSection
         imageUrl={user.profile?.profileImageBannerUrl}
       />
@@ -74,6 +108,13 @@ export default function EditProfilePage() {
         onEdit={() => setIsEditing(true)}
         onCancel={handleCancelEdit}
         onSubmit={handleSubmit}
+      />
+      <SocialLinksSection
+        userLinks={user.userLinks ?? []}
+        onAdd={handleAddSocialLink}
+        onRemove={handleRemoveSocialLink}
+        isAdding={addSocialLink.isPending}
+        isRemoving={removeSocialLink.isPending}
       />
     </div>
   );

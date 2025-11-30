@@ -3,7 +3,6 @@ import { PrismaClient, LinkType } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
-  // Match: TRUNCATE ... RESTART IDENTITY;
   await prisma.$executeRawUnsafe(`
     TRUNCATE TABLE
       followers,

@@ -67,7 +67,7 @@ These improve performance for querying interests by subcategory and follower/fol
 To populate the database with initial data, run:
 
 ```bash
-ocker compose exec app node prisma/seed.mjs
+docker compose exec app node prisma/seed.mjs
 ```
 
 You can view the seed script in [prisma/seed.mjs](prisma/seed.mjs)

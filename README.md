@@ -172,7 +172,7 @@ docker compose down -v
 docker compose up --build
 
 # Seed the dev database (run inside the app container so it can reach postgres)
-ocker compose exec app node prisma/seed.mjs
+docker compose exec app node prisma/seed.mjs
 ```
 
 ## Tech Stack

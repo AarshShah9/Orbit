@@ -3,11 +3,12 @@ import { PrismaClient, LinkType } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
-  // Match: TRUNCATE ... RESTART IDENTITY;
   await prisma.$executeRawUnsafe(`
     TRUNCATE TABLE
       followers,
       profiles,
+      user_interests,
+      user_links,
       interests,
       users,
       subcategories,
@@ -109,14 +110,25 @@ async function main() {
     },
   });
 
-  // Users (with interests + links as Int[] arrays)
+  // Users (with interests + links via join tables)
   const aarav = await prisma.user.create({
     data: {
       clerkId: 'user_seed_aarav_2024',
       username: 'aarav',
       email: 'aarav.sharma@gmail.com',
-      interests: [hackathons.id, edm.id, aiml.id],
-      links: [aaravTwitter.id, aaravPortfolio.id],
+      userInterests: {
+        create: [
+          { interestId: hackathons.id },
+          { interestId: edm.id },
+          { interestId: aiml.id },
+        ],
+      },
+      userLinks: {
+        create: [
+          { linkId: aaravTwitter.id },
+          { linkId: aaravPortfolio.id },
+        ],
+      },
     },
   });
 
@@ -125,8 +137,16 @@ async function main() {
       clerkId: 'user_seed_lina_2024',
       username: 'lina',
       email: 'lina.khan98@gmail.com',
-      interests: [techConfs.id, coffeeChats.id, designMeetups.id],
-      links: [linaInstagram.id],
+      userInterests: {
+        create: [
+          { interestId: techConfs.id },
+          { interestId: coffeeChats.id },
+          { interestId: designMeetups.id },
+        ],
+      },
+      userLinks: {
+        create: [{ linkId: linaInstagram.id }],
+      },
     },
   });
 
@@ -135,8 +155,16 @@ async function main() {
       clerkId: 'user_seed_orbit_demo_2024',
       username: 'orbit_demo',
       email: 'demo@orbitapp.live',
-      interests: [f1.id, indie.id, boardGames.id],
-      links: [orbitDemoLink.id],
+      userInterests: {
+        create: [
+          { interestId: f1.id },
+          { interestId: indie.id },
+          { interestId: boardGames.id },
+        ],
+      },
+      userLinks: {
+        create: [{ linkId: orbitDemoLink.id }],
+      },
     },
   });
 

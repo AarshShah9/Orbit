@@ -16,6 +16,7 @@ export const env = createEnv({
     NGROK_AUTHTOKEN: z.string().min(1),
     NGROK_URL: z.string().min(1),
     UPLOADTHING_TOKEN: z.string().min(1),
+    GEMINI_API_KEY: z.string().min(1),
   },
 
   /**
@@ -40,6 +41,7 @@ export const env = createEnv({
     NGROK_URL: process.env.NGROK_URL,
     UPLOADTHING_TOKEN: process.env.UPLOADTHING_TOKEN,
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
   },
   /**
    * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially

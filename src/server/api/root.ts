@@ -1,4 +1,5 @@
 import { userRouter } from "~/server/api/routers/user";
+import { aiSetupRouter } from "~/server/api/routers/ai-setup";
 import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
 import { friendRouter } from "~/server/api/routers/friend";
 
@@ -10,6 +11,7 @@ import { friendRouter } from "~/server/api/routers/friend";
 export const appRouter = createTRPCRouter({
   user: userRouter,
   friend: friendRouter,
+  aiSetup: aiSetupRouter,
 });
 
 // export type definition of API

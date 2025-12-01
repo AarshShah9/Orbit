@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { type LinkType } from "@prisma/client";
 
 export const profileFormSchema = z.object({
   firstName: z.string().max(100, "First name is too long").optional().or(z.literal("")),
@@ -9,15 +10,36 @@ export const profileFormSchema = z.object({
 
 export type ProfileFormData = z.infer<typeof profileFormSchema>;
 
-export interface UserProfile {
-  username?: string | null;
-  profile?: {
-    firstName?: string | null;
-    lastName?: string | null;
-    birthday?: Date | null;
-    bio?: string | null;
-    profilePhotoUrl?: string | null;
-    profileImageBannerUrl?: string | null;
-  } | null;
+export interface UserLink {
+  linkId: number;
+  link: {
+    id: number;
+    linkType: LinkType;
+    url: string;
+  };
 }
 
+export interface Subcategory {
+  id: number;
+  name: string;
+}
+
+export interface Interest {
+  id: number;
+  interestString: string;
+  subcategory: Subcategory;
+}
+
+export interface UserInterest {
+  interestId: number;
+  interest: Interest;
+}
+
+// Map LinkType enum to display labels
+export const LINK_TYPE_LABELS: Record<LinkType, string> = {
+  X_TWITTER: "X / Twitter",
+  TWITCH: "Twitch",
+  INSTAGRAM: "Instagram",
+  FACEBOOK: "Facebook",
+  PORTFOLIO_WEBSITE: "Portfolio Website",
+};

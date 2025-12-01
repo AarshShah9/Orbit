@@ -3,7 +3,7 @@ import { env } from "~/env";
 
 const structuredInterestSchema = z.object({
   text: z.string(),
-  subcategoryId: z.number(),
+  subcategoryId: z.number().nullable(),
   existingInterestId: z.number().nullable().optional(),
 });
 
@@ -55,7 +55,7 @@ function formatSubcategoryContext(context: SubcategoryContext): string {
 
 function buildSystemPrompt(subcategoryContext: SubcategoryContext): string {
   const contextString = formatSubcategoryContext(subcategoryContext);
-  
+
   const aiGeneratedSubcategory = subcategoryContext.find(
     (s) => s.name === "AI Generated"
   );
@@ -116,14 +116,14 @@ export async function callGeminiModel(
   const modelName = "gemini-2.0-flash-lite";
 
   const systemPrompt = buildSystemPrompt(subcategoryContext);
-  
+
   if (messages.length === 0) {
     throw new Error("No messages provided to Gemini model");
   }
 
   const conversationMessages = messages.filter((m) => m.role !== "system");
   const geminiMessages = convertMessagesToGeminiFormat(conversationMessages);
-  
+
   if (process.env.NODE_ENV === "development") {
     console.log(`[Gemini] Sending ${conversationMessages.length} conversation messages`);
     console.log(`[Gemini] Conversation: ${conversationMessages.map(m => `[${m.role}]: ${m.content.substring(0, 30)}...`).join(' -> ')}`);
@@ -184,11 +184,11 @@ export async function callGeminiModel(
   }
 
   let normalizedData = parsedData;
-  
+
   if (Array.isArray(parsedData) && parsedData.length > 0) {
     console.warn(`[Gemini] Received array instead of object, using first element`);
     normalizedData = parsedData[0];
-    
+
     if (!normalizedData.assistant_message && !normalizedData.extracted_profile) {
       normalizedData = {
         assistant_message: "I've updated your profile with the information you shared.",
@@ -222,4 +222,3 @@ export async function callGeminiModel(
 
   return parsed.data;
 }
-

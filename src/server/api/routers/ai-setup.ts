@@ -63,7 +63,7 @@ async function fetchSubcategoryContext(
 
 type StructuredInterest = {
   text: string;
-  subcategoryId: number;
+  subcategoryId: number | null;
   existingInterestId?: number | null;
 };
 
@@ -342,9 +342,9 @@ export const aiSetupRouter = createTRPCRouter({
       const subcategoryContext = await fetchSubcategoryContext(ctx.db);
 
       const filteredHistory = input.messageHistory.filter((m) => m.role !== "system");
-      
+
       const recentMessages = filteredHistory.slice(-12);
-      
+
       const llmMessages = recentMessages.map((m) => ({
         role: m.role as "user" | "assistant",
         content: m.content,
@@ -466,4 +466,3 @@ export const aiSetupRouter = createTRPCRouter({
       };
     }),
 });
-

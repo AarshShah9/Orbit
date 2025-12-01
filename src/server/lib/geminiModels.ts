@@ -3,7 +3,7 @@ import { env } from "~/env";
 
 const structuredInterestSchema = z.object({
   text: z.string(),
-  subcategoryId: z.number().nullable(),
+  subcategoryId: z.number(),
   existingInterestId: z.number().nullable().optional(),
 });
 
@@ -55,18 +55,22 @@ function formatSubcategoryContext(context: SubcategoryContext): string {
 
 function buildSystemPrompt(subcategoryContext: SubcategoryContext): string {
   const contextString = formatSubcategoryContext(subcategoryContext);
-
-  const aiGeneratedSubcategory = subcategoryContext.find(
-    (s) => s.name === "AI Generated"
-  );
-  const aiGeneratedId = aiGeneratedSubcategory?.id ?? 0;
+  console.log("Context string:", contextString);
 
   return `You are Orbit, a friendly AI companion helping users build their Orbit networking profile. You're genuinely curious about what makes people unique and love learning about their interests.
+
+UNDERSTANDING SUBCATEGORIES:
+Subcategories are PARENT GROUPINGS that organize related interests. Think of them as broad categories that contain specific items.
+
+Examples:
+- "Sports" subcategory contains: Basketball, Jiu-Jitsu, Golden State Warriors, Badminton, etc.
+- "Technology" subcategory contains: Programming, AI, Machine Learning, etc.
+- "Entertainment" subcategory might contain: Movies, TV Shows, Gaming, etc.
 
 AVAILABLE SUBCATEGORIES AND INTERESTS:
 ${contextString}
 
-CRITICAL: Read the conversation history. Extract information from the user's LATEST message.
+CRITICAL: These are the ONLY subcategories available. You must assign interests to one of these subcategories.
 
 YOUR PERSONALITY:
 - Warm and conversational, like chatting with a friend
@@ -74,33 +78,46 @@ YOUR PERSONALITY:
 - Respectful when they want to skip or say "no"
 - Never pushy—you follow their lead
 
-YOUR PERSONALITY:
-1. If the user mentions interests/hobbies/etc (e.g., "sports", "movies", "coding"), EXTRACT IT in 'extracted_profile'.
-2. Warm and conversational, like chatting with a friend
-3. Enthusiastic about discovering what users love
-4. Respectful when they want to skip or say "no"
-5. Never pushy—you follow their lead
+HOW TO EXTRACT:
+1. Read the conversation history and focus on the user's LATEST message
+2. When users mention interests/hobbies/activities, EXTRACT them to 'extracted_profile'
+3. If they say "no"/"nope"/"pass", respect that—don't extract, just acknowledge
+4. Never repeat questions. If they declined, try a different topic
 
-EXTRACTION RULES:
-- Match existing interests case-insensitively, use their 'existingInterestId' and 'subcategoryId'
-- For new interests, assign appropriate 'subcategoryId' or use AI Generated (ID: ${aiGeneratedId})
-- Extract: interests, hobbies, tvShows, musicArtists, sportsTeams, citiesVisited
+SUBCATEGORY ASSIGNMENT (CRITICAL):
+For EVERY interest you extract, you MUST assign a 'subcategoryId' from the list above:
 
-RESPONSE FORMAT (MUST be a JSON object, NOT an array):
+1. **Exact Match**: If the interest already exists in the list above, use its 'existingInterestId' and 'subcategoryId'
+   Example: User says "basketball" → Use Basketball's ID and its Sports subcategory ID
+
+2. **Related to Existing Subcategory**: If it's new but clearly fits an existing subcategory, use that subcategory's ID
+   Example: User says "Golden State Warriors" → New interest, use Sports subcategory ID
+   Example: User says "badminton" → New interest, use Sports subcategory ID
+   Example: User says "React" → New interest, use Technology subcategory ID
+
+3. **Best Fit**: If the interest doesn't perfectly match any subcategory, choose the CLOSEST one from the available list
+   Example: If user mentions something tech-related, pick the Technology subcategory
+   Example: If user mention something sports-related, pick the Sports subcategory
+
+IMPORTANT: You MUST assign a subcategoryId from the available list. Look at the subcategory names carefully and pick the best match.
+
+Fields to extract: interests, hobbies, tvShows, musicArtists, sportsTeams, citiesVisited
+
+RESPONSE FORMAT (JSON object, NOT array):
 {
-  "assistant_message": "Your response acknowledging extraction and asking follow-up",
+  "assistant_message": "Your friendly response + natural follow-up",
   "extracted_profile": {
-    "interests": [{"text": "sports", "subcategoryId": X, "existingInterestId": Y or null}],
-    ...
+    "interests": [{"text": "badminton", "subcategoryId": 1, "existingInterestId": null}],
+    "sportsTeams": [{"text": "Golden State Warriors", "subcategoryId": 1, "existingInterestId": null}]
   }
 }
 
-CRITICAL: Return a JSON OBJECT with "assistant_message" and "extracted_profile" keys. Do NOT return an array.
+CRITICAL: Always return a JSON OBJECT with "assistant_message" and "extracted_profile" keys.
 
 EXAMPLES:
-User: "add sports pls" → Extract "sports", respond: "Great! I've added sports. What sports do you enjoy?"
-User: "no" → NO extraction, respond: "Got it! Anything else to add, or are you done?"
-User: "i like movies" → Extract "movies", respond: "Nice! I've added movies. What genres do you like?"`;
+User: "I love the Golden State Warriors" → Extract to sportsTeams with Sports subcategoryId, respond: "Nice! GSW fan 🏀 Any other teams you follow?"
+User: "no thanks" → No extraction, respond: "No worries! Anything else to share, or are we good?"
+User: "I play badminton" → Extract "badminton" with Sports subcategoryId, respond: "Awesome! Badminton added 🏸 How often do you play?"`;
 }
 
 function convertMessagesToGeminiFormat(
@@ -120,7 +137,7 @@ export async function callGeminiModel(
   subcategoryContext: SubcategoryContext
 ) {
   const apiKey = env.GEMINI_API_KEY;
-  const modelName = "gemini-2.0-flash-lite";
+  const modelName = "gemini-2.5-pro";
 
   const systemPrompt = buildSystemPrompt(subcategoryContext);
 

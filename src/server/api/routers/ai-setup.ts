@@ -63,7 +63,7 @@ async function fetchSubcategoryContext(
 
 type StructuredInterest = {
   text: string;
-  subcategoryId: number | null;
+  subcategoryId: number;
   existingInterestId?: number | null;
 };
 
@@ -120,16 +120,9 @@ async function processStructuredInterests(
         interestIdsToLink.push(found.id);
         continue;
       } else {
-        const aiGenerated = subcategoryContext.find(
-          (s) => s.name === "AI Generated"
-        );
-        subcategoryId =
-          aiGenerated?.id ??
-          (await db.subcategory.upsert({
-            where: { name: "AI Generated" },
-            update: {},
-            create: { name: "AI Generated" },
-          })).id;
+        // Skip string items without existing interest - they need a subcategoryId from AI
+        console.warn(`[processStructuredInterests] Skipping string item "${text}" - no existing interest found and no subcategoryId provided`);
+        continue;
       }
     } else if (isStructuredInterest(item)) {
       text = item.text;
@@ -155,25 +148,18 @@ async function processStructuredInterests(
         }
       }
     } else {
-      if (subcategoryId && allSubcategoriesMap.has(subcategoryId)) {
+      // Try to match by text first
+      const foundByText = allInterestsMap.get(text.toLowerCase());
+      if (foundByText) {
+        finalInterestId = foundByText.id;
+        finalSubcategoryId = foundByText.subcategoryId;
+      } else if (subcategoryId && allSubcategoriesMap.has(subcategoryId)) {
+        // Use the provided subcategoryId if it's valid
         finalSubcategoryId = subcategoryId;
       } else {
-        const foundByText = allInterestsMap.get(text.toLowerCase());
-        if (foundByText) {
-          finalInterestId = foundByText.id;
-          finalSubcategoryId = foundByText.subcategoryId;
-        } else {
-          const aiGeneratedSubcategory = subcategoryContext.find(
-            (s) => s.name === "AI Generated"
-          );
-          finalSubcategoryId =
-            aiGeneratedSubcategory?.id ??
-            (await db.subcategory.upsert({
-              where: { name: "AI Generated" },
-              update: {},
-              create: { name: "AI Generated" },
-            })).id;
-        }
+        // Invalid or missing subcategoryId - skip this interest
+        console.warn(`[processStructuredInterests] Skipping interest "${text}" - invalid or missing subcategoryId: ${subcategoryId}`);
+        continue;
       }
     }
 

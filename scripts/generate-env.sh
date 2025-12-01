@@ -97,6 +97,9 @@ CLERK_WEBHOOK_SIGNING_SECRET=
 NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN}
 NGROK_URL=${NGROK_URL}
 
+# UploadThing Configuration (For file uploads)
+UPLOADTHING_TOKEN=
+
 # Next.js Configuration (optional)
 # NEXT_PUBLIC_APP_URL=http://localhost:3000
 

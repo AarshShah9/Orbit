@@ -32,6 +32,10 @@ const removeUserInterestSchema = z.object({
   interestId: z.number(),
 });
 
+const updateCoverImageSchema = z.object({
+  imageUrl: z.string().url("Please enter a valid URL"),
+});
+
 export const userRouter = createTRPCRouter({
   /**
    * Get current authenticated user with profile from database
@@ -383,6 +387,37 @@ export const userRouter = createTRPCRouter({
       });
 
       return { success: true };
+    }),
+
+  /**
+   * Update the current user's cover/banner image URL
+   */
+  updateCoverImage: protectedProcedure
+    .input(updateCoverImageSchema)
+    .mutation(async ({ ctx, input }) => {
+      const currentUser = await ctx.db.user.findUnique({
+        where: { clerkId: ctx.userId },
+      });
+
+      if (!currentUser) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "User not found",
+        });
+      }
+
+      return ctx.db.user.update({
+        where: { clerkId: ctx.userId },
+        data: {
+          profile: {
+            upsert: {
+              create: { profileImageBannerUrl: input.imageUrl },
+              update: { profileImageBannerUrl: input.imageUrl },
+            },
+          },
+        },
+        include: { profile: true },
+      });
     }),
 });
 

@@ -111,6 +111,20 @@ CLERK_SECRET_KEY=sk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 CLERK_WEBHOOK_SIGNING_SECRET=whsec_xxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
+### UploadThing Setup (Image Uploads)
+
+This application uses [UploadThing](https://uploadthing.com) for image uploads.
+
+1. **Create an account** at [https://uploadthing.com](https://uploadthing.com)
+2. **Create a new app** in the UploadThing Dashboard
+3. **Get your API key** from the **API Keys** page
+4. **Add to `.env` file:**
+   ```bash
+   UPLOADTHING_TOKEN=your_token_here
+   ```
+
+📖 **Docs**: [https://docs.uploadthing.com](https://docs.uploadthing.com)
+
 ### Password Strategy
 
 We use a `.env` file approach for managing secrets:

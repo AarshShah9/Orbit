@@ -38,6 +38,56 @@ const updateCoverImageSchema = z.object({
 
 export const userRouter = createTRPCRouter({
   /**
+   * Profile overview for the authenticated user
+   * return val includes profile, links, interests, and follower/following counts
+   */
+  getProfileOverview: protectedProcedure.query(async ({ ctx }) => {
+    const user = await ctx.db.user.findUnique({
+      where: { clerkId: ctx.userId },
+      select: {
+        username: true,
+        profile: true,
+        userLinks: {
+          include: {
+            link: true,
+          },
+        },
+        userInterests: {
+          include: {
+            interest: {
+              include: {
+                subcategory: true,
+              },
+            },
+          },
+        },
+        _count: {
+          select: {
+            followers: true,
+            following: true,
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      throw new TRPCError({
+        code: "NOT_FOUND",
+        message: "User not found",
+      });
+    }
+
+    return {
+      username: user.username,
+      profile: user.profile,
+      links: user.userLinks,
+      interests: user.userInterests,
+      followerCount: user._count.followers,
+      followingCount: user._count.following,
+    };
+  }),
+
+  /**
    * Get current authenticated user with profile from database
    * Returns only user and profile data
    */
@@ -420,4 +470,3 @@ export const userRouter = createTRPCRouter({
       });
     }),
 });
-

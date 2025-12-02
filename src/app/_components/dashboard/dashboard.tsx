@@ -30,10 +30,12 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
           <div className="flex grow flex-col gap-y-5 overflow-y-auto border-r border-white/10 bg-black/10 px-6">
             <div className="flex h-16 shrink-0 items-center">
               <img
-                alt="Your Company"
-                src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=500"
+                alt="Orbit Logo"
+                src="/orbit-logo.svg"
                 className="h-8 w-auto"
               />
+              {/* title */}
+              <h1 className="text-white text-2xl font-semibold pl-4 pt-1">Orbit</h1>
             </div>
             <nav className="flex flex-1 flex-col">
               <ul role="list" className="flex flex-1 flex-col gap-y-7">

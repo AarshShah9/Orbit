@@ -40,6 +40,7 @@ model User {
   following    Follower[]     @relation("followers_followee")
   userLinks    UserLink[]
   userInterests UserInterest[]
+  aiMessages   AiMessage[]
 
   @@map("users")
 }
@@ -121,4 +122,22 @@ model UserInterest {
   @@index([interestId], name: "user_interests_interest_id_idx")
 
   @@map("user_interests")
+}
+
+enum AiMessageType {
+  USER @map("user")
+  AI @map("ai")
+}
+
+model AiMessage {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  type      AiMessageType @map("type")
+  content   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("ai_messages")
 }

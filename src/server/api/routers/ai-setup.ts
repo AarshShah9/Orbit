@@ -7,6 +7,7 @@ import {
   type ExtractedProfile,
   type SubcategoryContext,
 } from "~/server/lib/geminiModels";
+import { PrismaClient } from "@prisma/client";
 
 const chatMessageSchema = z.object({
   role: z.enum(["user", "assistant", "system"]),
@@ -14,7 +15,7 @@ const chatMessageSchema = z.object({
 });
 
 async function getOrCreateUser(
-  db: import("@prisma/client").PrismaClient,
+  db: PrismaClient,
   clerkId: string
 ) {
   let user = await db.user.findUnique({
@@ -43,7 +44,7 @@ async function getOrCreateUser(
 }
 
 async function fetchSubcategoryContext(
-  db: import("@prisma/client").PrismaClient
+  db: PrismaClient
 ): Promise<SubcategoryContext> {
   const subcategories = await db.subcategory.findMany({
     include: {
@@ -79,7 +80,7 @@ function isStructuredInterest(
 }
 
 async function processStructuredInterests(
-  db: import("@prisma/client").PrismaClient,
+  db: PrismaClient,
   userId: number,
   structuredInterests: Array<StructuredInterest | string>,
   subcategoryContext: SubcategoryContext
@@ -203,7 +204,7 @@ async function processStructuredInterests(
 }
 
 async function syncExtractedProfile(
-  db: import("@prisma/client").PrismaClient,
+  db: PrismaClient,
   userId: number,
   profile: ExtractedProfile,
   subcategoryContext: SubcategoryContext

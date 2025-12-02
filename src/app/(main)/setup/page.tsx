@@ -3,11 +3,11 @@
 import { useState, useEffect, useRef } from "react";
 import { api } from "~/trpc/react";
 
-const tabs = [
+const tabs: { id: "chat" | "call" | "import" | "connect"; label: string }[] = [
   { id: "chat", label: "Chat" },
   { id: "call", label: "Call" },
   { id: "import", label: "Import" },
-  { id: "connect", label: "Connect" },
+  // { id: "connect", label: "Connect" },
 ] as const;
 
 type TabId = (typeof tabs)[number]["id"];
@@ -173,15 +173,15 @@ export default function SetupPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col gap-4">
-      <div className="space-y-2">
+    <div className="flex h-[calc(100dvh-12rem)] lg:h-[calc(100dvh-5rem)] flex-col gap-4 overflow-hidden">
+      <div className="shrink-0 space-y-2">
         <h1 className="text-2xl font-semibold text-white">AI Setup</h1>
         <p className="text-sm text-gray-400">
           Help the AI understand you better to create meaningful connections.
         </p>
       </div>
 
-      <div className="flex gap-2 rounded-full bg-white/5 p-1 text-sm text-gray-300">
+      <div className="flex shrink-0 gap-2 rounded-full bg-white/5 p-1 text-sm text-gray-300">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -189,8 +189,8 @@ export default function SetupPage() {
             onClick={() => setActiveTab(tab.id)}
             className={
               activeTab === tab.id
-                ? "flex-1 rounded-full bg-white text-xs font-medium text-black px-3 py-2"
-                : "flex-1 rounded-full px-3 py-2 text-xs font-medium text-gray-300"
+                ? "flex-1 cursor-pointer rounded-full bg-white text-xs font-medium text-black px-3 py-2"
+                : "flex-1 cursor-pointer rounded-full px-3 py-2 text-xs font-medium text-gray-300"
             }
           >
             {tab.label}
@@ -199,8 +199,8 @@ export default function SetupPage() {
       </div>
 
       {activeTab === "chat" && (
-        <div className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-white/10 bg-black/40">
-          <div className="flex-1 space-y-4 overflow-y-auto p-4">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/10 bg-black/40">
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
             {messages.map((message, index) => (
               <div
                 key={index}
@@ -224,7 +224,7 @@ export default function SetupPage() {
             <div ref={messagesEndRef} />
           </div>
 
-          <div className="border-t border-white/10 bg-black/60 p-3">
+          <div className="shrink-0 border-t border-white/10 bg-black/60 p-3">
             <div className="flex items-center gap-2 rounded-full bg-white/10 px-3 py-2">
               <input
                 value={input}
@@ -252,7 +252,7 @@ export default function SetupPage() {
       )}
 
       {activeTab === "call" && (
-        <div className="flex flex-1 flex-col rounded-2xl border border-white/10 bg-black/40 p-6">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-2xl border border-white/10 bg-black/40 p-6">
           <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-600 text-white">
               <span className="text-lg font-semibold">☎</span>
@@ -291,7 +291,7 @@ export default function SetupPage() {
       )}
 
       {activeTab === "import" && (
-        <div className="flex flex-1 flex-col rounded-2xl border border-dashed border-white/20 bg-black/40 p-6">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-2xl border border-dashed border-white/20 bg-black/40 p-6">
           <div className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-3 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white">
               <span className="text-lg">⬆</span>
@@ -325,7 +325,7 @@ export default function SetupPage() {
       )}
 
       {activeTab === "connect" && (
-        <div className="flex flex-1 flex-col gap-4 rounded-2xl border border-white/10 bg-black/40 p-4">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto rounded-2xl border border-white/10 bg-black/40 p-4">
           <div className="space-y-1">
             <h2 className="text-lg font-semibold text-white">Connected Platforms</h2>
             <p className="text-sm text-gray-400">

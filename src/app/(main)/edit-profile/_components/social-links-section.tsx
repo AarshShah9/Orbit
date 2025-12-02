@@ -88,6 +88,17 @@ export function SocialLinksSection() {
 
   const showLoading = isLoading || isFetching;
 
+  // Get link types that are already added
+  const usedLinkTypes = new Set(userLinks?.map((ul) => ul.link.linkType) ?? []);
+  
+  // Filter available link types (exclude already added ones)
+  const availableLinkTypes = Object.entries(LINK_TYPE_LABELS).filter(
+    ([value]) => !usedLinkTypes.has(value as LinkType)
+  );
+
+  // Check if all link types are used
+  const allLinkTypesUsed = availableLinkTypes.length === 0;
+
   return (
     <>
       {successMessage && <Alert variant="success" message={successMessage} />}
@@ -97,10 +108,17 @@ export function SocialLinksSection() {
           <CardHeader
             title="Social Links"
             action={
-              !showLoading && !showAddForm && (
+              !showLoading && !showAddForm && !allLinkTypesUsed && (
                 <Button
                   type="button"
-                  onClick={() => setShowAddForm(true)}
+                  onClick={() => {
+                    // Reset form with first available link type
+                    const firstAvailable = availableLinkTypes[0]?.[0] as LinkType | undefined;
+                    if (firstAvailable) {
+                      reset({ linkType: firstAvailable, url: "" });
+                    }
+                    setShowAddForm(true);
+                  }}
                   className="rounded-lg border border-white/20 bg-white px-4 py-2 text-black hover:bg-gray-100"
                 >
                   Add Link
@@ -158,7 +176,7 @@ export function SocialLinksSection() {
                   {...register("linkType")}
                   className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-white transition-colors focus:border-white/30 focus:outline-none"
                 >
-                  {Object.entries(LINK_TYPE_LABELS).map(([value, label]) => (
+                  {availableLinkTypes.map(([value, label]) => (
                     <option key={value} value={value} className="bg-gray-900">
                       {label}
                     </option>

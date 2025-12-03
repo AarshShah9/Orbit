@@ -11,6 +11,15 @@ const sendMessageSchema = z.object({
   message: z.string().min(1).max(2000),
 });
 
+const importInterestSchema = z.object({
+  subcategory: z.string().min(1).max(100),
+  interest: z.string().min(1).max(255),
+});
+
+const importInterestsSchema = z.object({
+  interests: z.array(importInterestSchema).min(1).max(500),
+});
+
 export interface AddedInterest {
   interestId: number;
   interestName: string;
@@ -171,6 +180,63 @@ export const aiSetupRouter = createTRPCRouter({
 
     return { success: true };
   }),
+
+  /**
+   * Import interests from CSV data
+   * Accepts array of {subcategory, interest} objects
+   * Duplicates are silently skipped
+   */
+  importInterests: protectedProcedure
+    .input(importInterestsSchema)
+    .mutation(async ({ ctx, input }) => {
+      const user = await ctx.db.user.findUnique({
+        where: { clerkId: ctx.userId },
+        include: {
+          userInterests: {
+            include: {
+              interest: true,
+            },
+          },
+        },
+      });
+
+      if (!user) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "User not found",
+        });
+      }
+
+      // Get user's current interests
+      const userCurrentInterests = user.userInterests.map(
+        (ui) => ui.interest.interestString
+      );
+
+      const addedInterests: AddedInterest[] = [];
+
+      for (const item of input.interests) {
+        const result = await processInterest(
+          ctx.db,
+          user.id,
+          {
+            interestName: item.interest,
+            subcategoryName: item.subcategory,
+          },
+          userCurrentInterests
+        );
+        if (result) {
+          addedInterests.push(result);
+          // Update the list to prevent duplicates within the same import
+          userCurrentInterests.push(result.interestName);
+        }
+      }
+
+      return {
+        addedCount: addedInterests.length,
+        totalProcessed: input.interests.length,
+        addedInterests,
+      };
+    }),
 });
 
 /**

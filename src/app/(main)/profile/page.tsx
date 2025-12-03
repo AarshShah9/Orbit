@@ -155,7 +155,9 @@ export default function ProfilePage() {
 
                 <span className="flex items-center gap-2">
                   <GlobeAltIcon className="h-4 w-4 text-gray-400" aria-hidden="true" />
-                  {profileData?.profile?.firstName ? "Open to connections" : "Complete your profile"}
+                  {profileData?.profile?.openToConnections === false
+                    ? "Closed for connections"
+                    : "Open to connections"}
                 </span>
               </div>
             </div>

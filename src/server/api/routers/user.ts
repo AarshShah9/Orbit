@@ -36,6 +36,10 @@ const updateCoverImageSchema = z.object({
   imageUrl: z.string().url("Please enter a valid URL"),
 });
 
+const toggleOpenToConnectionsSchema = z.object({
+  openToConnections: z.boolean(),
+});
+
 export const userRouter = createTRPCRouter({
   /**
    * Profile overview for the authenticated user
@@ -107,6 +111,23 @@ export const userRouter = createTRPCRouter({
     }
 
     return user;
+  }),
+
+  /**
+   * Get the current user's openToConnections setting
+   */
+  getOpenToConnections: protectedProcedure.query(async ({ ctx }) => {
+    const profile = await ctx.db.profile.findFirst({
+      where: {
+        user: { clerkId: ctx.userId },
+      },
+      select: {
+        openToConnections: true,
+      },
+    });
+
+    // Default to true if no profile exists yet
+    return { openToConnections: profile?.openToConnections ?? true };
   }),
 
   /**
@@ -463,6 +484,37 @@ export const userRouter = createTRPCRouter({
             upsert: {
               create: { profileImageBannerUrl: input.imageUrl },
               update: { profileImageBannerUrl: input.imageUrl },
+            },
+          },
+        },
+        include: { profile: true },
+      });
+    }),
+
+  /**
+   * Toggle the current user's openToConnections setting
+   */
+  toggleOpenToConnections: protectedProcedure
+    .input(toggleOpenToConnectionsSchema)
+    .mutation(async ({ ctx, input }) => {
+      const currentUser = await ctx.db.user.findUnique({
+        where: { clerkId: ctx.userId },
+      });
+
+      if (!currentUser) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "User not found",
+        });
+      }
+
+      return ctx.db.user.update({
+        where: { clerkId: ctx.userId },
+        data: {
+          profile: {
+            upsert: {
+              create: { openToConnections: input.openToConnections },
+              update: { openToConnections: input.openToConnections },
             },
           },
         },

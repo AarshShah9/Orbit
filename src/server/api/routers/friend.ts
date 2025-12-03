@@ -28,11 +28,20 @@ export const friendRouter = createTRPCRouter({
       // check the followee exists
       const followee = await ctx.db.user.findUnique({
         where: { id: input.id },
+        include: { profile: true },
       });
       if (!followee) {
         throw new TRPCError({
           code: "NOT_FOUND",
           message: "Followee user not found",
+        });
+      }
+
+      // check if the followee is open to connections
+      if (followee.profile?.openToConnections === false) {
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "This user is not open to connections",
         });
       }
 

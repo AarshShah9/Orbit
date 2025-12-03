@@ -62,6 +62,7 @@ model Profile {
   bio                   String?
   profileImageBannerUrl String?  @map("profile_image_banner_url")
   profilePhotoUrl       String?  @map("profile_photo_url")
+  openToConnections     Boolean  @default(true) @map("open_to_connections")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

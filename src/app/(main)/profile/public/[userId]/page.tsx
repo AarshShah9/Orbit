@@ -4,6 +4,7 @@ import { GlobeAltIcon, MapPinIcon, UserPlusIcon, UserMinusIcon } from "@heroicon
 import { useParams } from "next/navigation";
 import { api } from "~/trpc/react";
 import { Card, CardContent, CardHeader } from "~/app/_components/ui/card";
+import { RadialChart } from "~/app/_components/friends/radial-chart";
 import { LoadingSpinner } from "~/app/_components/ui/loading-spinner";
 import { ErrorMessage } from "~/app/_components/ui/error-message";
 import { LINK_TYPE_LABELS } from "../../../edit-profile/_components/types";
@@ -72,7 +73,6 @@ export default function PublicProfilePage() {
 
   // Get all interests
   const allInterests = profileData.interests.map((item) => item.interest.interestString);
-  const sharedInterestsSet = new Set(profileData.sharedInterests);
 
   const handleFollowToggle = () => {
     if (profileData.isFollowing) {
@@ -120,12 +120,6 @@ export default function PublicProfilePage() {
                 </div>
                 <Chip label={`${profileData.followerCount} followers`} tone="subtle" />
                 <Chip label={`${profileData.followingCount} following`} tone="subtle" />
-                {profileData.compatibility > 0 && (
-                  <Chip
-                    label={`${profileData.compatibility}% compatible`}
-                    className="border-cyan-500/30 bg-cyan-500/10 text-cyan-300"
-                  />
-                )}
               </div>
               <p className="mt-2 max-w-2xl text-sm text-gray-200">
                 {bio}
@@ -194,50 +188,61 @@ export default function PublicProfilePage() {
 
       <div className="grid gap-5 md:grid-cols-2">
         {profileData.sharedInterests.length > 0 && (
-          <Card className="border-cyan-500/20 bg-gradient-to-br from-cyan-950/20 to-purple-950/20 shadow-lg shadow-cyan-500/10">
-            <CardContent className="space-y-4">
-              <CardHeader title="Shared Interests" className="pb-0" />
-              <p className="text-sm text-gray-300">
+          <Card className="border-white/10 bg-[#0a0a0f] shadow-lg shadow-black/25">
+            <CardContent className="space-y-5">
+              <CardHeader title="Compatibility" className="pb-0" />
+              <div className="rounded-2xl border border-white/5 bg-gradient-to-b from-[#0f172a] via-[#0b1220] to-[#0f172a] p-4">
+                <RadialChart
+                  friends={[
+                    {
+                      name: displayName,
+                      compatibility: profileData.compatibility,
+                    },
+                  ]}
+                  height={320}
+                />
+              </div>
+              <p className="text-center text-sm text-gray-300">
                 You both share {profileData.sharedInterests.length} interest
                 {profileData.sharedInterests.length !== 1 ? "s" : ""} in common
               </p>
-              <div className="flex flex-wrap gap-2">
-                {profileData.sharedInterests.map((interest) => (
-                  <Chip
-                    key={interest}
-                    label={interest}
-                    className="border-cyan-500/30 bg-cyan-500/10 text-cyan-300"
-                  />
-                ))}
-              </div>
             </CardContent>
           </Card>
         )}
 
-        <Card className="border-white/10 bg-[#0a0a0f] shadow-lg shadow-black/25">
-          <CardContent className="space-y-4">
-            <CardHeader title="Interests" className="pb-0" />
-            <div className="flex flex-wrap gap-2">
-              {allInterests.length > 0 ? (
-                allInterests.map((interest) => (
-                  <Chip
-                    key={interest}
-                    label={interest}
-                    className={
-                      sharedInterestsSet.has(interest)
-                        ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-300"
-                        : ""
-                    }
-                  />
-                ))
-              ) : (
-                <p className="text-sm text-gray-400">
-                  No interests added yet.
-                </p>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+        <div className="flex flex-col gap-5 h-full">
+          {profileData.sharedInterests.length > 0 && (
+            <Card className="flex-1 border-white/10 bg-[#0a0a0f] shadow-lg shadow-black/25">
+              <CardContent className="space-y-4">
+                <CardHeader title="Shared Interests" className="pb-0" />
+                <div className="flex flex-wrap gap-2">
+                  {profileData.sharedInterests.map((interest) => (
+                    <Chip
+                      key={interest}
+                      label={interest}
+                      className="border-cyan-500/30 bg-cyan-500/10 text-cyan-300"
+                    />
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          <Card className="flex-1 border-white/10 bg-[#0a0a0f] shadow-lg shadow-black/25">
+            <CardContent className="space-y-4">
+              <CardHeader title="Interests" className="pb-0" />
+              <div className="flex flex-wrap gap-2">
+                {allInterests.length > 0 ? (
+                  allInterests.map((interest) => (
+                    <Chip key={interest} label={interest} />
+                  ))
+                ) : (
+                  <p className="text-sm text-gray-400">No interests added yet.</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

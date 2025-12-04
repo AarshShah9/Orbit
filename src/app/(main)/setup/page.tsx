@@ -4,6 +4,7 @@ import { useState } from "react";
 import { TabNavigation, type TabId } from "./_components/tab-navigation";
 import { ChatSection } from "./_components/chat-section";
 import { ImportSection } from "./_components/import-section";
+import { CallSection } from "./_components/call-section";
 
 export default function SetupPage() {
   const [activeTab, setActiveTab] = useState<TabId>("chat");
@@ -21,7 +22,8 @@ export default function SetupPage() {
       {/* Content Area */}
       {activeTab === "chat" && <ChatSection />}
       {activeTab === "import" && <ImportSection />}
-      {(activeTab === "call" || activeTab === "connect") && (
+      {activeTab === "call" && <CallSection />}
+      {activeTab === "connect" && (
         <div className="flex flex-1 items-center justify-center">
           <p className="text-gray-500">Coming soon</p>
         </div>

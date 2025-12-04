@@ -6,6 +6,7 @@ import {
   type ConversationMessage,
   type ExtractedInterest,
 } from "~/server/gemini";
+import { generateTtsWithMurf } from "~/server/lib/murf";
 
 const sendMessageSchema = z.object({
   message: z.string().min(1).max(2000),
@@ -152,10 +153,18 @@ export const aiSetupRouter = createTRPCRouter({
         },
       });
 
+      let audioSrc: string | null = null;
+      try {
+        audioSrc = await generateTtsWithMurf(geminiResponse.reply);
+      } catch (error) {
+        // Ignore
+      }
+
       return {
         reply: geminiResponse.reply,
         messageId: aiMessage.id,
         addedInterests,
+        audioSrc,
       };
     }),
 

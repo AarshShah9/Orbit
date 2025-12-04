@@ -23,11 +23,6 @@ export default function SetupPage() {
       {activeTab === "chat" && <ChatSection />}
       {activeTab === "import" && <ImportSection />}
       {activeTab === "call" && <CallSection />}
-      {activeTab === "connect" && (
-        <div className="flex flex-1 items-center justify-center">
-          <p className="text-gray-500">Coming soon</p>
-        </div>
-      )}
     </div>
   );
 }

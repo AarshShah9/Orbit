@@ -6,7 +6,6 @@ const tabs = [
   { id: "chat", label: "Chat" },
   { id: "call", label: "Call" },
   { id: "import", label: "Import" },
-  { id: "connect", label: "Connect" },
 ] as const;
 
 export type TabId = (typeof tabs)[number]["id"];

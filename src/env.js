@@ -17,7 +17,7 @@ export const env = createEnv({
     NGROK_URL: z.string().min(1),
     UPLOADTHING_TOKEN: z.string().min(1),
     GEMINI_API_KEY: z.string().min(1),
-    MURF_API_KEY: z.string().min(1).optional(),
+    MURF_API_KEY: z.string().min(1),
   },
 
   /**

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { TrashIcon, TagIcon } from "@heroicons/react/24/outline";
 import { api } from "~/trpc/react";
 import { Card, CardContent } from "~/app/_components/ui/card";
@@ -37,6 +37,13 @@ export default function FlaggedInterestsPage() {
     },
   });
 
+  // Redirect non-moderators
+  useEffect(() => {
+    if (!isRoleLoading && roleData?.role !== "MODERATOR") {
+      router.push("/profile");
+    }
+  }, [isRoleLoading, roleData?.role, router]);
+
   const handleDeleteInterest = async (interestId: number) => {
     if (confirm("Are you sure you want to delete this interest? It will be removed from all users who have it.")) {
       setDeletingInterestId(interestId);
@@ -44,13 +51,7 @@ export default function FlaggedInterestsPage() {
     }
   };
 
-  // Redirect non-moderators
-  if (!isRoleLoading && roleData?.role !== "MODERATOR") {
-    router.push("/profile");
-    return null;
-  }
-
-  if (isLoading || isRoleLoading) {
+  if (isLoading || isRoleLoading || roleData?.role !== "MODERATOR") {
     return <LoadingSpinner message="Loading flagged interests..." />;
   }
 

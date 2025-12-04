@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { TrashIcon, FolderIcon } from "@heroicons/react/24/outline";
 import { api } from "~/trpc/react";
 import { Card, CardContent } from "~/app/_components/ui/card";
@@ -36,6 +36,13 @@ export default function FlaggedSubcategoriesPage() {
     },
   });
 
+  // Redirect non-moderators
+  useEffect(() => {
+    if (!isRoleLoading && roleData?.role !== "MODERATOR") {
+      router.push("/profile");
+    }
+  }, [isRoleLoading, roleData?.role, router]);
+
   const handleDeleteSubcategory = async (subcategoryId: number) => {
     if (confirm("Are you sure you want to delete this subcategory? All interests under it will also be deleted and removed from users.")) {
       setDeletingSubcategoryId(subcategoryId);
@@ -43,13 +50,7 @@ export default function FlaggedSubcategoriesPage() {
     }
   };
 
-  // Redirect non-moderators
-  if (!isRoleLoading && roleData?.role !== "MODERATOR") {
-    router.push("/profile");
-    return null;
-  }
-
-  if (isLoading || isRoleLoading) {
+  if (isLoading || isRoleLoading || roleData?.role !== "MODERATOR") {
     return <LoadingSpinner message="Loading flagged subcategories..." />;
   }
 

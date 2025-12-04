@@ -18,6 +18,7 @@ import {
 import { UserButton } from '@clerk/nextjs'
 import { cn } from '~/lib/utils'
 import { api } from '~/trpc/react'
+import { LoadingSpinner } from '../ui/loading-spinner'
 
 // Main navigation items (shown in both desktop sidebar and mobile bottom nav)
 const mainNavigation = [
@@ -46,13 +47,22 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
   const [moreMenuOpen, setMoreMenuOpen] = useState(false)
   
   // Fetch user role to determine if mod navigation should be shown
-  const { data: roleData } = api.mod.getCurrentUserRole.useQuery()
+  const { data: roleData, isLoading: isRoleLoading } = api.mod.getCurrentUserRole.useQuery(undefined, {
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: 'always',
+  })
+  
   const isModerator = roleData?.role === 'MODERATOR'
 
   // Check if current path is in the "more" menu items
   const isMoreItemActive = [...secondaryNavigation, ...modNavigation].some(
     item => pathname === item.href
   )
+
+  if (isRoleLoading) {
+    return <LoadingSpinner message="Loading user role..." />
+  }
 
   return (
       <div>

@@ -5,6 +5,7 @@ import { api } from "~/trpc/react";
 import { TabNavigation, type TabId } from "./_components/tab-navigation";
 import { ChatMessage } from "./_components/chat-message";
 import { ChatInput } from "./_components/chat-input";
+import { CallSection } from "./_components/call-section";
 
 const INITIAL_MESSAGE =
   "Hi! I'm here to learn about you. Tell me about your interests, hobbies, or anything you'd like to share!";
@@ -128,6 +129,8 @@ export default function SetupPage() {
             />
           </div>
         </div>
+      ) : activeTab === "call" ? (
+        <CallSection />
       ) : (
         <div className="flex flex-1 items-center justify-center">
           <p className="text-gray-500">Coming soon</p>

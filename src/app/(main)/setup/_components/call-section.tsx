@@ -3,8 +3,9 @@
 import { useState, useRef, useEffect } from "react";
 import { api } from "~/trpc/react";
 import { ChatMessage } from "./chat-message";
-import { PhoneIcon, MicrophoneIcon } from "@heroicons/react/24/outline";
+import { PhoneIcon, MicrophoneIcon, SpeakerWaveIcon } from "@heroicons/react/24/outline";
 import { cn } from "~/lib/utils";
+import { Button } from "~/app/_components/ui/button";
 
 interface Message {
   id: string;
@@ -282,20 +283,19 @@ export function CallSection() {
           </div>
           <div className="space-y-3">
             <h2 className="text-2xl font-bold text-white">Talk to the AI</h2>
-            <p className="max-w-md text-sm italic text-white">
+            <p className="max-w-md text-sm text-gray-400">
               Have a natural conversation about your interests, experiences,
               and what makes you unique.
             </p>
           </div>
-          <button
+          <Button
             onClick={startCall}
-            className="rounded-lg bg-blue-500 px-8 py-3 text-sm font-medium text-white transition-colors hover:bg-blue-600"
+            className="rounded-lg border border-white/20 bg-white px-8 py-3 text-sm font-medium text-black hover:bg-gray-100"
           >
             Start voice call
-          </button>
-          <p className="text-sm text-white">Average call duration: 5-10 minutes</p>
+          </Button>
+          <p className="text-sm text-gray-500">Average call duration: 5-10 minutes</p>
         </div>
-        <div className="absolute bottom-0 left-0 right-0 h-px bg-gray-700" />
       </div>
     );
   }
@@ -326,25 +326,15 @@ export function CallSection() {
             {message.role === "assistant" && (
               <div className="ml-2 flex items-center gap-2">
                 {message.audioSrc ? (
-                  <button
+                  <Button
                     onClick={() => playAudio(message.audioSrc!)}
-                    className="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-1.5 text-xs text-gray-400 transition-colors hover:bg-white/10 hover:text-white"
+                    variant="ghost"
+                    size="sm"
+                    className="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-1.5 text-xs text-gray-400 hover:bg-white/10 hover:text-white"
                   >
-                    <svg
-                      className="h-4 w-4"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"
-                      />
-                    </svg>
-                    🔊 Play audio
-                  </button>
+                    <SpeakerWaveIcon className="h-4 w-4" />
+                    Play audio
+                  </Button>
                 ) : (
                   <span className="text-xs text-gray-500">
                     (No audio available)
@@ -366,7 +356,7 @@ export function CallSection() {
           </div>
         )}
         {error && (
-          <div className="rounded-lg bg-red-500/10 px-4 py-3 text-sm text-red-400">
+          <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
             {error}
           </div>
         )}
@@ -375,16 +365,17 @@ export function CallSection() {
 
       <div className="shrink-0 space-y-3 border-t border-white/10 pt-4">
         <div className="flex items-center justify-center gap-4">
-          <button
+          <Button
             onClick={endCall}
-            className="rounded-lg bg-red-500/20 px-4 py-2 text-sm font-medium text-red-400 transition-colors hover:bg-red-500/30"
+            variant="destructive"
+            className="rounded-lg border border-red-500/20 bg-red-500/20 px-4 py-2 text-sm font-medium text-red-400 hover:bg-red-500/30"
           >
             End call
-          </button>
+          </Button>
 
           <div
             className={cn(
-              "flex h-16 w-16 items-center justify-center rounded-full transition-all",
+              "flex h-16 w-16 cursor-pointer items-center justify-center rounded-full transition-all",
               isListening
                 ? "bg-green-500 text-white animate-pulse"
                 : isProcessing
@@ -397,10 +388,10 @@ export function CallSection() {
         </div>
         <p className="text-center text-xs text-gray-500">
           {isListening
-            ? "🎤 Listening... Speak naturally"
+            ? "Listening... Speak naturally"
             : isProcessing
-            ? "⏳ Processing your message..."
-            : "🔴 Call active"}
+            ? "Processing your message..."
+            : "Call active"}
         </p>
       </div>
     </div>

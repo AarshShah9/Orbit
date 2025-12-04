@@ -9,7 +9,6 @@ import { ErrorMessage } from "~/app/_components/ui/error-message";
 import { LINK_TYPE_LABELS } from "../../../edit-profile/_components/types";
 import { Chip } from "~/app/_components/ui/chip";
 import { SocialPill } from "~/app/_components/ui/social-pill";
-import { Button } from "~/app/_components/ui/button";
 import type { LinkType } from "@prisma/client";
 
 const SOCIAL_GRADIENTS: Record<LinkType, string> = {
@@ -71,17 +70,9 @@ export default function PublicProfilePage() {
   const avatarImage = profileData.profile?.profilePhotoUrl;
   const socialLinks = profileData.links;
 
-  // Group interests by category
-  const interestsByCategory: Record<string, string[]> = {};
+  // Get all interests
+  const allInterests = profileData.interests.map((item) => item.interest.interestString);
   const sharedInterestsSet = new Set(profileData.sharedInterests);
-
-  profileData.interests.forEach((item) => {
-    const category = item.interest.subcategory.name;
-    const interest = item.interest.interestString;
-
-    interestsByCategory[category] ??= [];
-    interestsByCategory[category].push(interest);
-  });
 
   const handleFollowToggle = () => {
     if (profileData.isFollowing) {
@@ -92,7 +83,7 @@ export default function PublicProfilePage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="space-y-8">
       <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#050507] shadow-2xl shadow-black/40">
         <div
           className={`absolute inset-0 bg-cover bg-center ${
@@ -104,9 +95,8 @@ export default function PublicProfilePage() {
           aria-hidden="true"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/55 to-[#040405]" />
-
-        <div className="relative px-5 pb-8 pt-6">
-          <div className="flex flex-col items-center gap-4">
+        <div className="relative px-5 pb-8 pt-6 sm:px-8 sm:pt-8 lg:px-12">
+          <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-end sm:gap-8">
             <div className="relative h-24 w-24 overflow-hidden rounded-full border border-white/20 shadow-xl shadow-black/40 ring-4 ring-black/40">
               {avatarImage ? (
                 <img
@@ -122,11 +112,12 @@ export default function PublicProfilePage() {
               )}
             </div>
 
-            <div className="w-full rounded-2xl bg-black/55 px-5 py-4 text-center shadow-lg shadow-black/30 ring-1 ring-white/10 backdrop-blur">
-              <h1 className="text-3xl font-bold text-white">{displayName}</h1>
-              <p className="text-gray-300">{handle}</p>
-
-              <div className="mt-3 flex flex-wrap justify-center gap-3">
+            <div className="max-w-3xl rounded-2xl bg-black/55 px-5 py-4 shadow-lg shadow-black/30 ring-1 ring-white/10 backdrop-blur">
+              <div className="flex flex-wrap items-center gap-3">
+                <div>
+                  <h1 className="text-3xl font-bold text-white">{displayName}</h1>
+                  <p className="text-gray-300">{handle}</p>
+                </div>
                 <Chip label={`${profileData.followerCount} followers`} tone="subtle" />
                 <Chip label={`${profileData.followingCount} following`} tone="subtle" />
                 {profileData.compatibility > 0 && (
@@ -136,12 +127,10 @@ export default function PublicProfilePage() {
                   />
                 )}
               </div>
-
-              <p className="mt-3 text-sm text-gray-200">
+              <p className="mt-2 max-w-2xl text-sm text-gray-200">
                 {bio}
               </p>
-
-              <div className="mt-3 flex flex-wrap justify-center gap-4 text-sm text-gray-200">
+              <div className="mt-3 flex flex-wrap gap-4 text-sm text-gray-200">
                 {profileData.profile?.birthday && (
                   <span className="flex items-center gap-2">
                     <MapPinIcon className="h-4 w-4 text-gray-400" aria-hidden="true" />
@@ -156,32 +145,35 @@ export default function PublicProfilePage() {
 
               {!profileData.isOwnProfile && (
                 <div className="mt-4">
-                  <Button
+                  <button
                     onClick={handleFollowToggle}
                     disabled={followMutation.isPending || unfollowMutation.isPending}
-                    variant={profileData.isFollowing ? "outline" : "default"}
-                    className="w-full sm:w-auto"
+                    className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 font-medium transition-all ${
+                      profileData.isFollowing
+                        ? "border border-white/20 bg-white/10 text-white hover:bg-white/20"
+                        : "bg-cyan-600 text-white hover:bg-cyan-700"
+                    }`}
                   >
                     {profileData.isFollowing ? (
                       <>
-                        <UserMinusIcon className="mr-2 h-4 w-4" />
-                        Unfollow
+                        <UserMinusIcon className="h-4 w-4" />
+                        Following
                       </>
                     ) : (
                       <>
-                        <UserPlusIcon className="mr-2 h-4 w-4" />
+                        <UserPlusIcon className="h-4 w-4" />
                         Follow
                       </>
                     )}
-                  </Button>
+                  </button>
                 </div>
               )}
             </div>
           </div>
 
-          {socialLinks.length > 0 && (
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              {socialLinks.map((userLink) => (
+          <div className="mt-6 flex flex-wrap gap-3">
+            {socialLinks.length > 0 ? (
+              socialLinks.map((userLink) => (
                 <SocialPill
                   key={userLink.linkId}
                   label={LINK_TYPE_LABELS[userLink.link.linkType]}
@@ -190,63 +182,63 @@ export default function PublicProfilePage() {
                     SOCIAL_GRADIENTS[userLink.link.linkType] ?? "from-gray-500 to-slate-600"
                   }
                 />
-              ))}
-            </div>
-          )}
+              ))
+            ) : (
+              <p className="text-sm text-gray-300">
+                No social links added yet.
+              </p>
+            )}
+          </div>
         </div>
       </section>
 
-      {profileData.sharedInterests.length > 0 && (
-        <Card className="border-cyan-500/20 bg-gradient-to-br from-cyan-950/20 to-purple-950/20 shadow-lg shadow-cyan-500/10">
+      <div className="grid gap-5 md:grid-cols-2">
+        {profileData.sharedInterests.length > 0 && (
+          <Card className="border-cyan-500/20 bg-gradient-to-br from-cyan-950/20 to-purple-950/20 shadow-lg shadow-cyan-500/10">
+            <CardContent className="space-y-4">
+              <CardHeader title="Shared Interests" className="pb-0" />
+              <p className="text-sm text-gray-300">
+                You both share {profileData.sharedInterests.length} interest
+                {profileData.sharedInterests.length !== 1 ? "s" : ""} in common
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {profileData.sharedInterests.map((interest) => (
+                  <Chip
+                    key={interest}
+                    label={interest}
+                    className="border-cyan-500/30 bg-cyan-500/10 text-cyan-300"
+                  />
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        <Card className="border-white/10 bg-[#0a0a0f] shadow-lg shadow-black/25">
           <CardContent className="space-y-4">
-            <CardHeader title="Shared Interests" className="pb-0" />
-            <p className="text-sm text-gray-300">
-              You both share {profileData.sharedInterests.length} interest{profileData.sharedInterests.length !== 1 ? 's' : ''} in common
-            </p>
+            <CardHeader title="Interests" className="pb-0" />
             <div className="flex flex-wrap gap-2">
-              {profileData.sharedInterests.map((interest) => (
-                <Chip
-                  key={interest}
-                  label={interest}
-                  className="border-cyan-500/30 bg-cyan-500/10 text-cyan-300"
-                />
-              ))}
+              {allInterests.length > 0 ? (
+                allInterests.map((interest) => (
+                  <Chip
+                    key={interest}
+                    label={interest}
+                    className={
+                      sharedInterestsSet.has(interest)
+                        ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-300"
+                        : ""
+                    }
+                  />
+                ))
+              ) : (
+                <p className="text-sm text-gray-400">
+                  No interests added yet.
+                </p>
+              )}
             </div>
           </CardContent>
         </Card>
-      )}
-
-      <Card className="border-white/10 bg-[#0a0a0f] shadow-lg shadow-black/25">
-        <CardContent className="space-y-4">
-          <CardHeader title="All Interests" className="pb-0" />
-          {Object.keys(interestsByCategory).length > 0 ? (
-            <div className="space-y-4">
-              {Object.entries(interestsByCategory).map(([category, interests]) => (
-                <div key={category}>
-                  <h3 className="mb-2 text-sm font-medium text-gray-400">{category}</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {interests.map((interest) => (
-                      <Chip
-                        key={interest}
-                        label={interest}
-                        className={
-                          sharedInterestsSet.has(interest)
-                            ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-300"
-                            : ""
-                        }
-                      />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-gray-400">
-              No interests added yet.
-            </p>
-          )}
-        </CardContent>
-      </Card>
+      </div>
     </div>
   );
 }

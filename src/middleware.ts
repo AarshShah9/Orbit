@@ -7,6 +7,7 @@ const isProtectedRoute = createRouteMatcher([
   '/edit-profile(.*)',
   '/setup(.*)',
   '/mod(.*)',
+  '/admin(.*)',
 ]);
 
 // Define public routes that should bypass auth (including webhooks)
@@ -38,4 +39,3 @@ export const config = {
     '/(api|trpc)(.*)',
   ],
 };
-

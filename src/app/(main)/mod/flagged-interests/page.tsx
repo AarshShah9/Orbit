@@ -24,7 +24,7 @@ export default function FlaggedInterestsPage() {
     error,
     refetch,
   } = api.mod.getFlaggedInterests.useQuery(undefined, {
-    enabled: roleData?.role === "MODERATOR",
+    enabled: roleData?.role === "MODERATOR" || roleData?.role === "ADMIN",
   });
 
   const deleteInterestMutation = api.mod.deleteInterest.useMutation({
@@ -39,7 +39,7 @@ export default function FlaggedInterestsPage() {
 
   // Redirect non-moderators
   useEffect(() => {
-    if (!isRoleLoading && roleData?.role !== "MODERATOR") {
+    if (!isRoleLoading && roleData?.role !== "MODERATOR" && roleData?.role !== "ADMIN") {
       router.push("/profile");
     }
   }, [isRoleLoading, roleData?.role, router]);
@@ -51,7 +51,7 @@ export default function FlaggedInterestsPage() {
     }
   };
 
-  if (isLoading || isRoleLoading || roleData?.role !== "MODERATOR") {
+  if (isLoading || isRoleLoading || (roleData?.role !== "MODERATOR" && roleData?.role !== "ADMIN")) {
     return <LoadingSpinner message="Loading flagged interests..." />;
   }
 

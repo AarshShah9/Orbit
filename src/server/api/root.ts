@@ -3,6 +3,7 @@ import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
 import { friendRouter } from "~/server/api/routers/friend";
 import { aiSetupRouter } from "~/server/api/routers/ai-setup";
 import { modRouter } from "~/server/api/routers/mod";
+import { adminRouter } from "~/server/api/routers/admin";
 
 /**
  * This is the primary router for your server.
@@ -14,6 +15,7 @@ export const appRouter = createTRPCRouter({
   friend: friendRouter,
   aiSetup: aiSetupRouter,
   mod: modRouter,
+  admin: adminRouter,
 });
 
 // export type definition of API

@@ -1,10 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-<<<<<<< HEAD
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "~/server/api/trpc";
-import { LinkType } from "@prisma/client";
-=======
-import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import { LinkType, PrismaClient } from "@prisma/client";
 import { isProfane, isUrlProfane, containsProfanity } from "~/server/lib/profanity";
 
@@ -19,7 +15,6 @@ async function flagUserForProfanity(db: PrismaClient, userId: number) {
     update: { numOffences: { increment: 1 } },
   });
 }
->>>>>>> 24620c43c2be317201889540cccd9d7b00385290
 
 const updateProfileSchema = z.object({
   firstName: z.string().max(100).optional().nullable(),

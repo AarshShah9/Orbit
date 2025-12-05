@@ -194,7 +194,7 @@ export default function PublicProfilePage() {
                   <button
                     onClick={handleFollowToggle}
                     disabled={followMutation.isPending || unfollowMutation.isPending}
-                    className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 font-medium transition-all ${
+                    className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 font-medium transition-all cursor-pointer ${
                       authProfileData.isFollowing
                         ? "border border-white/20 bg-white/10 text-white hover:bg-white/20"
                         : "bg-cyan-600 text-white hover:bg-cyan-700"

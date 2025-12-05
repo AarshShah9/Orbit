@@ -1,6 +1,7 @@
 "use client";
 
 import { HeartIcon } from "@heroicons/react/24/outline";
+import Link from "next/link";
 import { api } from "~/trpc/react";
 import { Card, CardContent } from "~/app/_components/ui/card";
 import { LoadingSpinner } from "~/app/_components/ui/loading-spinner";
@@ -92,58 +93,57 @@ export default function FriendsPage() {
 
       <div className="grid gap-6 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-3">
         {friends.map((friend) => (
-          <Card
-            key={friend.username}
-            className="border-white/10 bg-[#141414] shadow-lg shadow-black/20"
-          >
-            <CardContent className="p-5 sm:p-6">
-              <div className="flex flex-wrap items-start justify-between gap-4 sm:flex-nowrap">
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/5 text-sm font-semibold uppercase text-gray-200 ring-2 ring-white/5">
-                    {friend.name
-                      .split(" ")
-                      .map((part) => part[0])
-                      .join("")
-                      .slice(0, 2)}
+          <Link key={friend.username} href={`/profile/public/${friend.id}`}>
+            <Card className="border-white/10 bg-[#141414] shadow-lg shadow-black/20 transition hover:bg-[#1a1a1a] hover:shadow-xl">
+              <CardContent className="p-5 sm:p-6">
+                <div className="flex flex-wrap items-start justify-between gap-4 sm:flex-nowrap">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/5 text-sm font-semibold uppercase text-gray-200 ring-2 ring-white/5">
+                      {friend.name
+                        .split(" ")
+                        .map((part) => part[0])
+                        .join("")
+                        .slice(0, 2)}
+                    </div>
+                    <div className="min-w-0 space-y-1">
+                      <div className="text-sm font-semibold text-gray-200">
+                        @{friend.username}
+                      </div>
+                      <div className="truncate text-base font-medium text-white">
+                        {friend.name}
+                      </div>
+                    </div>
                   </div>
-                  <div className="min-w-0 space-y-1">
-                    <div className="text-sm font-semibold text-gray-200">
-                      @{friend.username}
-                    </div>
-                    <div className="truncate text-base font-medium text-white">
-                      {friend.name}
-                    </div>
+                  <div className="flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-500/80 px-3 py-1.5 text-sm font-semibold text-blue-50">
+                    <HeartIcon aria-hidden="true" className="h-4 w-4" />
+                    <span>{friend.compatibility ?? 0}%</span>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-500/80 px-3 py-1.5 text-sm font-semibold text-blue-50">
-                  <HeartIcon aria-hidden="true" className="h-4 w-4" />
-                  <span>{friend.compatibility ?? 0}%</span>
-                </div>
-              </div>
 
-              <div className="mt-6 space-y-3">
-                <p className="text-sm font-medium text-gray-200">
-                  Shared interests:
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {friend.sharedInterests.length > 0 ? (
-                    friend.sharedInterests.map((interest) => (
-                      <span
-                        key={`${friend.username}-${interest}`}
-                        className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-gray-100 shadow-sm"
-                      >
-                        {interest}
+                <div className="mt-6 space-y-3">
+                  <p className="text-sm font-medium text-gray-200">
+                    Shared interests:
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {friend.sharedInterests.length > 0 ? (
+                      friend.sharedInterests.map((interest) => (
+                        <span
+                          key={`${friend.username}-${interest}`}
+                          className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-gray-100 shadow-sm"
+                        >
+                          {interest}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-xs text-gray-400">
+                        No shared interests yet.
                       </span>
-                    ))
-                  ) : (
-                    <span className="text-xs text-gray-400">
-                      No shared interests yet.
-                    </span>
-                  )}
+                    )}
+                  </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </Link>
         ))}
       </div>
     </div>

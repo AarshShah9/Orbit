@@ -1,10 +1,11 @@
 "use client";
 
-import { GlobeAltIcon, MapPinIcon } from "@heroicons/react/24/outline";
+import { GlobeAltIcon, MapPinIcon, UserPlusIcon, UserMinusIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { api } from "~/trpc/react";
 import { Card, CardContent, CardHeader } from "~/app/_components/ui/card";
+import { RadialChart } from "~/app/_components/friends/radial-chart";
 import { LoadingSpinner } from "~/app/_components/ui/loading-spinner";
 import { ErrorMessage } from "~/app/_components/ui/error-message";
 import { LINK_TYPE_LABELS } from "../../../edit-profile/_components/types";
@@ -26,29 +27,69 @@ export default function PublicProfilePage() {
 
   console.log("[PublicProfile] Rendering with userId:", userId);
 
+  // Try authenticated endpoint first
   const {
-    data: profileData,
-    isLoading: isProfileLoading,
-    error: profileError,
-  } = api.user.getPublicProfileUnauthenticated.useQuery({ userId });
-
-  console.log("[PublicProfile] Query state:", {
-    isLoading: isProfileLoading,
-    hasData: !!profileData,
-    hasError: !!profileError,
+    data: authProfileData,
+    isLoading: isAuthLoading,
+    error: authError,
+  } = api.user.getPublicProfile.useQuery({ userId }, {
+    retry: false,
   });
 
-  if (isProfileLoading) {
+  // Fall back to unauthenticated endpoint if auth fails
+  const {
+    data: unauthProfileData,
+    isLoading: isUnauthLoading,
+    error: unauthError,
+  } = api.user.getPublicProfileUnauthenticated.useQuery({ userId }, {
+    enabled: !!authError, // Only run if authenticated query failed
+  });
+
+  // Determine which data to use
+  const isAuthenticated = !authError && !!authProfileData;
+  const profileData = isAuthenticated ? authProfileData : unauthProfileData;
+  const isLoading = isAuthLoading || (!!authError && isUnauthLoading);
+  const error = !isAuthenticated ? unauthError : null;
+
+  console.log("[PublicProfile] Query state:", {
+    isAuthenticated,
+    isLoading,
+    hasData: !!profileData,
+    hasError: !!error,
+  });
+
+  const utils = api.useUtils();
+  const followMutation = api.friend.follow.useMutation({
+    onSuccess: () => {
+      console.log("[PublicProfile] Follow successful, invalidating cache");
+      void utils.user.getPublicProfile.invalidate();
+    },
+    onError: (error) => {
+      console.error("[PublicProfile] Follow failed:", error);
+    },
+  });
+
+  const unfollowMutation = api.friend.unfollow.useMutation({
+    onSuccess: () => {
+      console.log("[PublicProfile] Unfollow successful, invalidating cache");
+      void utils.user.getPublicProfile.invalidate();
+    },
+    onError: (error) => {
+      console.error("[PublicProfile] Unfollow failed:", error);
+    },
+  });
+
+  if (isLoading) {
     console.log("[PublicProfile] Loading profile...");
     return <LoadingSpinner message="Loading profile..." />;
   }
 
-  if (profileError) {
-    console.error("[PublicProfile] Error loading profile:", profileError);
+  if (error) {
+    console.error("[PublicProfile] Error loading profile:", error);
     return (
       <ErrorMessage
         message="Failed to load profile"
-        details={profileError.message}
+        details={error.message}
       />
     );
   }
@@ -60,6 +101,7 @@ export default function PublicProfilePage() {
 
   console.log("[PublicProfile] Profile data loaded:", {
     username: profileData.username,
+    isAuthenticated,
     totalInterestsCount: profileData.interests.length,
   });
 
@@ -77,7 +119,20 @@ export default function PublicProfilePage() {
   // Get all interests
   const allInterests = profileData.interests.map((item) => item.interest.interestString);
 
-  console.log("[PublicProfile] Interests:", allInterests);
+  const handleFollowToggle = () => {
+    if (!isAuthenticated) return;
+
+    console.log("[PublicProfile] Follow toggle clicked:", {
+      currentlyFollowing: authProfileData.isFollowing,
+      action: authProfileData.isFollowing ? "unfollow" : "follow",
+    });
+
+    if (authProfileData.isFollowing) {
+      unfollowMutation.mutate({ id: userId });
+    } else {
+      followMutation.mutate({ id: userId });
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -133,6 +188,32 @@ export default function PublicProfilePage() {
                   Open to connections
                 </span>
               </div>
+
+              {isAuthenticated && !authProfileData.isOwnProfile && (
+                <div className="mt-4">
+                  <button
+                    onClick={handleFollowToggle}
+                    disabled={followMutation.isPending || unfollowMutation.isPending}
+                    className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 font-medium transition-all ${
+                      authProfileData.isFollowing
+                        ? "border border-white/20 bg-white/10 text-white hover:bg-white/20"
+                        : "bg-cyan-600 text-white hover:bg-cyan-700"
+                    }`}
+                  >
+                    {authProfileData.isFollowing ? (
+                      <>
+                        <UserMinusIcon className="h-4 w-4" />
+                        Following
+                      </>
+                    ) : (
+                      <>
+                        <UserPlusIcon className="h-4 w-4" />
+                        Follow
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
@@ -157,32 +238,93 @@ export default function PublicProfilePage() {
         </div>
       </section>
 
-      <Card className="border-white/10 bg-[#0a0a0f] shadow-lg shadow-black/25">
-        <CardContent className="space-y-4">
-          <CardHeader title="Interests" className="pb-0" />
-          <div className="flex flex-wrap gap-2">
-            {allInterests.length > 0 ? (
-              allInterests.map((interest) => (
-                <Chip key={interest} label={interest} />
-              ))
-            ) : (
-              <p className="text-sm text-gray-400">No interests added yet.</p>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+      {isAuthenticated && authProfileData.sharedInterests && authProfileData.sharedInterests.length > 0 ? (
+        <div className="grid gap-5 md:grid-cols-2">
+          <Card className="border-white/10 bg-[#0a0a0f] shadow-lg shadow-black/25">
+            <CardContent className="space-y-5">
+              <CardHeader title="Compatibility" className="pb-0" />
+              <div className="rounded-2xl border border-white/5 bg-gradient-to-b from-[#0f172a] via-[#0b1220] to-[#0f172a] p-4">
+                <RadialChart
+                  friends={[
+                    {
+                      name: displayName,
+                      compatibility: authProfileData.compatibility ?? 0,
+                    },
+                  ]}
+                  height={320}
+                />
+              </div>
+              <p className="text-center text-sm text-gray-300">
+                You both share {authProfileData.sharedInterests.length} interest
+                {authProfileData.sharedInterests.length !== 1 ? "s" : ""} in common
+              </p>
+            </CardContent>
+          </Card>
 
-      <div className="rounded-lg border border-cyan-500/20 bg-cyan-950/10 p-6 text-center">
-        <p className="text-gray-200">
-          Want to see how compatible you are with {displayName}?
-        </p>
-        <Link
-          href="/sign-in"
-          className="mt-3 inline-block rounded-lg bg-cyan-600 px-6 py-2.5 text-sm font-medium text-white transition hover:bg-cyan-700"
-        >
-          Log in to see shared interests
-        </Link>
-      </div>
+          <div className="flex flex-col gap-5 h-full">
+            <Card className="flex-1 border-white/10 bg-[#0a0a0f] shadow-lg shadow-black/25">
+              <CardContent className="space-y-4">
+                <CardHeader title="Shared Interests" className="pb-0" />
+                <div className="flex flex-wrap gap-2">
+                  {authProfileData.sharedInterests.map((interest) => (
+                    <Chip
+                      key={interest}
+                      label={interest}
+                      className="border-cyan-500/30 bg-cyan-500/10 text-cyan-300"
+                    />
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="flex-1 border-white/10 bg-[#0a0a0f] shadow-lg shadow-black/25">
+              <CardContent className="space-y-4">
+                <CardHeader title="Interests" className="pb-0" />
+                <div className="flex flex-wrap gap-2">
+                  {allInterests.length > 0 ? (
+                    allInterests.map((interest) => (
+                      <Chip key={interest} label={interest} />
+                    ))
+                  ) : (
+                    <p className="text-sm text-gray-400">No interests added yet.</p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      ) : (
+        <>
+          <Card className="border-white/10 bg-[#0a0a0f] shadow-lg shadow-black/25">
+            <CardContent className="space-y-4">
+              <CardHeader title="Interests" className="pb-0" />
+              <div className="flex flex-wrap gap-2">
+                {allInterests.length > 0 ? (
+                  allInterests.map((interest) => (
+                    <Chip key={interest} label={interest} />
+                  ))
+                ) : (
+                  <p className="text-sm text-gray-400">No interests added yet.</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {!isAuthenticated && (
+            <div className="rounded-lg border border-cyan-500/20 bg-cyan-950/10 p-6 text-center">
+              <p className="text-gray-200">
+                Want to see how compatible you are with {displayName}?
+              </p>
+              <Link
+                href="/sign-in"
+                className="mt-3 inline-block rounded-lg bg-cyan-600 px-6 py-2.5 text-sm font-medium text-white transition hover:bg-cyan-700"
+              >
+                Log in to see shared interests
+              </Link>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }

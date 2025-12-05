@@ -141,6 +141,7 @@ export const friendRouter = createTRPCRouter({
       include: {
         followee: {
           select: {
+            id: true,
             username: true,
             profile: {
               select: {
@@ -181,6 +182,7 @@ export const friendRouter = createTRPCRouter({
           .join(" ") || followee.username;
 
       return {
+        id: followee.id,
         username: followee.username,
         name,
         sharedInterests,

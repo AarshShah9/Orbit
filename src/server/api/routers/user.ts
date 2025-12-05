@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
+import { createTRPCRouter, protectedProcedure, publicProcedure } from "~/server/api/trpc";
 import { LinkType, PrismaClient } from "@prisma/client";
 import { isProfane, isUrlProfane, containsProfanity } from "~/server/lib/profanity";
 
@@ -47,6 +47,11 @@ const removeUserInterestSchema = z.object({
 
 const updateCoverImageSchema = z.object({
   imageUrl: z.string().url("Please enter a valid URL"),
+});
+
+
+const getPublicProfileSchema = z.object({
+  userId: z.number(),
 });
 
 const toggleOpenToConnectionsSchema = z.object({
@@ -103,6 +108,162 @@ export const userRouter = createTRPCRouter({
       followingCount: user._count.following,
     };
   }),
+
+  /**
+   * Get public profile for any user by their user ID
+   * Returns profile data visible to other users, including shared interests
+   */
+  getPublicProfile: protectedProcedure
+    .input(getPublicProfileSchema)
+    .query(async ({ ctx, input }) => {
+      // Get the current authenticated user's interests for comparison
+      const currentUser = await ctx.db.user.findUnique({
+        where: { clerkId: ctx.userId },
+        include: {
+          userInterests: {
+            select: { interestId: true },
+          },
+        },
+      });
+
+      if (!currentUser) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Current user not found",
+        });
+      }
+
+      const currentUserInterestIds = new Set(
+        currentUser.userInterests.map((interest) => interest.interestId),
+      );
+
+      // Get the target user's public profile
+      const user = await ctx.db.user.findUnique({
+        where: { id: input.userId },
+        select: {
+          id: true,
+          username: true,
+          profile: true,
+          userLinks: {
+            include: {
+              link: true,
+            },
+          },
+          userInterests: {
+            include: {
+              interest: {
+                include: {
+                  subcategory: true,
+                },
+              },
+            },
+          },
+          _count: {
+            select: {
+              followers: true,
+              following: true,
+            },
+          },
+        },
+      });
+
+      if (!user) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "User not found",
+        });
+      }
+
+      // Check if current user is following this user
+      const isFollowing = await ctx.db.follower.findUnique({
+        where: {
+          followerId_followeeId: {
+            followerId: currentUser.id,
+            followeeId: user.id,
+          },
+        },
+      });
+
+      // Calculate shared interests
+      const sharedInterests = user.userInterests
+        .filter(({ interestId }) => currentUserInterestIds.has(interestId))
+        .map(({ interest }) => interest.interestString);
+
+      // Calculate compatibility (% of current user's interests that are shared)
+      const compatibility =
+        currentUserInterestIds.size === 0
+          ? 0
+          : Math.round((sharedInterests.length / currentUserInterestIds.size) * 100);
+
+      return {
+        id: user.id,
+        username: user.username,
+        profile: user.profile,
+        links: user.userLinks,
+        interests: user.userInterests,
+        followerCount: user._count.followers,
+        followingCount: user._count.following,
+        isFollowing: !!isFollowing,
+        sharedInterests,
+        compatibility,
+        isOwnProfile: currentUser.id === user.id,
+      };
+    }),
+
+  /**
+   * Get public profile without authentication
+   * Anyone can view this - designed for QR code sharing
+   * Returns basic profile data without viewer-specific features
+   */
+  getPublicProfileUnauthenticated: publicProcedure
+    .input(getPublicProfileSchema)
+    .query(async ({ ctx, input }) => {
+      const user = await ctx.db.user.findUnique({
+        where: { id: input.userId },
+        select: {
+          id: true,
+          username: true,
+          profile: true,
+          userLinks: {
+            include: {
+              link: true,
+            },
+          },
+          userInterests: {
+            include: {
+              interest: {
+                include: {
+                  subcategory: true,
+                },
+              },
+            },
+          },
+          _count: {
+            select: {
+              followers: true,
+              following: true,
+            },
+          },
+        },
+      });
+
+      if (!user) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "User not found",
+        });
+      }
+
+      return {
+        id: user.id,
+        username: user.username,
+        profile: user.profile,
+        links: user.userLinks,
+        interests: user.userInterests,
+        followerCount: user._count.followers,
+        followingCount: user._count.following,
+      };
+    }),
 
   /**
    * Get current authenticated user with profile from database

@@ -1,10 +1,10 @@
 "use client";
 
-import { GlobeAltIcon, MapPinIcon, UserPlusIcon, UserMinusIcon } from "@heroicons/react/24/outline";
+import { GlobeAltIcon, MapPinIcon } from "@heroicons/react/24/outline";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { api } from "~/trpc/react";
 import { Card, CardContent, CardHeader } from "~/app/_components/ui/card";
-import { RadialChart } from "~/app/_components/friends/radial-chart";
 import { LoadingSpinner } from "~/app/_components/ui/loading-spinner";
 import { ErrorMessage } from "~/app/_components/ui/error-message";
 import { LINK_TYPE_LABELS } from "../../../edit-profile/_components/types";
@@ -24,30 +24,27 @@ export default function PublicProfilePage() {
   const params = useParams();
   const userId = Number(params.userId);
 
+  console.log("[PublicProfile] Rendering with userId:", userId);
+
   const {
     data: profileData,
     isLoading: isProfileLoading,
     error: profileError,
-  } = api.user.getPublicProfile.useQuery({ userId });
+  } = api.user.getPublicProfileUnauthenticated.useQuery({ userId });
 
-  const utils = api.useUtils();
-  const followMutation = api.friend.follow.useMutation({
-    onSuccess: () => {
-      void utils.user.getPublicProfile.invalidate();
-    },
-  });
-
-  const unfollowMutation = api.friend.unfollow.useMutation({
-    onSuccess: () => {
-      void utils.user.getPublicProfile.invalidate();
-    },
+  console.log("[PublicProfile] Query state:", {
+    isLoading: isProfileLoading,
+    hasData: !!profileData,
+    hasError: !!profileError,
   });
 
   if (isProfileLoading) {
+    console.log("[PublicProfile] Loading profile...");
     return <LoadingSpinner message="Loading profile..." />;
   }
 
   if (profileError) {
+    console.error("[PublicProfile] Error loading profile:", profileError);
     return (
       <ErrorMessage
         message="Failed to load profile"
@@ -57,8 +54,14 @@ export default function PublicProfilePage() {
   }
 
   if (!profileData) {
+    console.warn("[PublicProfile] No profile data found");
     return <ErrorMessage message="Profile not found" />;
   }
+
+  console.log("[PublicProfile] Profile data loaded:", {
+    username: profileData.username,
+    totalInterestsCount: profileData.interests.length,
+  });
 
   const displayName =
     [profileData.profile?.firstName, profileData.profile?.lastName]
@@ -74,13 +77,7 @@ export default function PublicProfilePage() {
   // Get all interests
   const allInterests = profileData.interests.map((item) => item.interest.interestString);
 
-  const handleFollowToggle = () => {
-    if (profileData.isFollowing) {
-      unfollowMutation.mutate({ id: userId });
-    } else {
-      followMutation.mutate({ id: userId });
-    }
-  };
+  console.log("[PublicProfile] Interests:", allInterests);
 
   return (
     <div className="space-y-8">
@@ -136,32 +133,6 @@ export default function PublicProfilePage() {
                   Open to connections
                 </span>
               </div>
-
-              {!profileData.isOwnProfile && (
-                <div className="mt-4">
-                  <button
-                    onClick={handleFollowToggle}
-                    disabled={followMutation.isPending || unfollowMutation.isPending}
-                    className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 font-medium transition-all ${
-                      profileData.isFollowing
-                        ? "border border-white/20 bg-white/10 text-white hover:bg-white/20"
-                        : "bg-cyan-600 text-white hover:bg-cyan-700"
-                    }`}
-                  >
-                    {profileData.isFollowing ? (
-                      <>
-                        <UserMinusIcon className="h-4 w-4" />
-                        Following
-                      </>
-                    ) : (
-                      <>
-                        <UserPlusIcon className="h-4 w-4" />
-                        Follow
-                      </>
-                    )}
-                  </button>
-                </div>
-              )}
             </div>
           </div>
 
@@ -186,63 +157,31 @@ export default function PublicProfilePage() {
         </div>
       </section>
 
-      <div className="grid gap-5 md:grid-cols-2">
-        {profileData.sharedInterests.length > 0 && (
-          <Card className="border-white/10 bg-[#0a0a0f] shadow-lg shadow-black/25">
-            <CardContent className="space-y-5">
-              <CardHeader title="Compatibility" className="pb-0" />
-              <div className="rounded-2xl border border-white/5 bg-gradient-to-b from-[#0f172a] via-[#0b1220] to-[#0f172a] p-4">
-                <RadialChart
-                  friends={[
-                    {
-                      name: displayName,
-                      compatibility: profileData.compatibility,
-                    },
-                  ]}
-                  height={320}
-                />
-              </div>
-              <p className="text-center text-sm text-gray-300">
-                You both share {profileData.sharedInterests.length} interest
-                {profileData.sharedInterests.length !== 1 ? "s" : ""} in common
-              </p>
-            </CardContent>
-          </Card>
-        )}
+      <Card className="border-white/10 bg-[#0a0a0f] shadow-lg shadow-black/25">
+        <CardContent className="space-y-4">
+          <CardHeader title="Interests" className="pb-0" />
+          <div className="flex flex-wrap gap-2">
+            {allInterests.length > 0 ? (
+              allInterests.map((interest) => (
+                <Chip key={interest} label={interest} />
+              ))
+            ) : (
+              <p className="text-sm text-gray-400">No interests added yet.</p>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
-        <div className="flex flex-col gap-5 h-full">
-          {profileData.sharedInterests.length > 0 && (
-            <Card className="flex-1 border-white/10 bg-[#0a0a0f] shadow-lg shadow-black/25">
-              <CardContent className="space-y-4">
-                <CardHeader title="Shared Interests" className="pb-0" />
-                <div className="flex flex-wrap gap-2">
-                  {profileData.sharedInterests.map((interest) => (
-                    <Chip
-                      key={interest}
-                      label={interest}
-                      className="border-cyan-500/30 bg-cyan-500/10 text-cyan-300"
-                    />
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          <Card className="flex-1 border-white/10 bg-[#0a0a0f] shadow-lg shadow-black/25">
-            <CardContent className="space-y-4">
-              <CardHeader title="Interests" className="pb-0" />
-              <div className="flex flex-wrap gap-2">
-                {allInterests.length > 0 ? (
-                  allInterests.map((interest) => (
-                    <Chip key={interest} label={interest} />
-                  ))
-                ) : (
-                  <p className="text-sm text-gray-400">No interests added yet.</p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+      <div className="rounded-lg border border-cyan-500/20 bg-cyan-950/10 p-6 text-center">
+        <p className="text-gray-200">
+          Want to see how compatible you are with {displayName}?
+        </p>
+        <Link
+          href="/sign-in"
+          className="mt-3 inline-block rounded-lg bg-cyan-600 px-6 py-2.5 text-sm font-medium text-white transition hover:bg-cyan-700"
+        >
+          Log in to see shared interests
+        </Link>
       </div>
     </div>
   );

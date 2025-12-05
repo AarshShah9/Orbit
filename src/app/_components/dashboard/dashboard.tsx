@@ -61,7 +61,11 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
   )
 
   if (isRoleLoading) {
-    return <LoadingSpinner message="Loading user role..." />
+    return (
+      <div className="bg-[#181818]">
+        <LoadingSpinner message="Loading user role..." />
+      </div>
+    )
   }
 
   return (

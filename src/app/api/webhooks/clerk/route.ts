@@ -80,6 +80,22 @@ export async function POST(req: Request) {
           );
         }
 
+        // check to see if the user already exists in the database
+        const existingUser = await db.user.findFirst({
+          where: {
+            OR: [
+              { clerkId: id },
+              { username: username || undefined },
+              { email: primaryEmail.email_address },
+            ],
+          },
+        });
+
+        if (existingUser) {
+          console.log(`[Clerk Webhook] User already exists: ${id}`);
+          return NextResponse.json({ success: true }, { status: 200 });
+        }
+
         // Generate username if not provided
         let finalUsername = username || primaryEmail.email_address.split('@')[0] || 'user';
         

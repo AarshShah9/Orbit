@@ -23,6 +23,16 @@ const MODERATOR = {
   bio: 'Official Orbit moderator account for content moderation.',
 };
 
+// ADMIN ACCOUNT
+const ADMIN = {
+  email: 'admin@orbit.dev',
+  password: 'AdTestMin123!',
+  username: 'orbit_admin',
+  firstName: 'Orbit',
+  lastName: 'Admin',
+  bio: 'Official Orbit admin account with full privileges.',
+};
+
 // CURATED CATEGORIES WITH INTERESTS
 const CATEGORIES = [
   {
@@ -490,6 +500,45 @@ async function main() {
     },
   });
 
+  console.log('Step 5.1: Creating admin...');
+  const adminClerkUser = await createClerkUser(
+    ADMIN.email,
+    ADMIN.password,
+    ADMIN.username,
+    ADMIN.firstName,
+    ADMIN.lastName
+  );
+
+  const admin = await prisma.user.upsert({
+    where: { username: ADMIN.username },
+    update: {
+      clerkId: adminClerkUser?.id || 'admin_placeholder',
+      email: ADMIN.email,
+      role: 'ADMIN',
+    },
+    create: {
+      clerkId: adminClerkUser?.id || 'admin_placeholder',
+      username: ADMIN.username,
+      email: ADMIN.email,
+      role: 'ADMIN',
+    },
+  });
+
+  await prisma.profile.upsert({
+    where: { userId: admin.id },
+    update: {
+      firstName: ADMIN.firstName,
+      lastName: ADMIN.lastName,
+      bio: ADMIN.bio,
+    },
+    create: {
+      userId: admin.id,
+      firstName: ADMIN.firstName,
+      lastName: ADMIN.lastName,
+      bio: ADMIN.bio,
+    },
+  });
+
   // STEP 6: Create users
   console.log('Step 6: Creating users...');
   const userMap = new Map();
@@ -677,6 +726,7 @@ async function main() {
     profaneInterests: await prisma.interest.count({ where: { markedProfane: true } }),
     users: await prisma.user.count(),
     moderators: await prisma.user.count({ where: { role: 'MODERATOR' } }),
+    admins: await prisma.user.count({ where: { role: 'ADMIN' } }),
     profiles: await prisma.profile.count(),
     follows: await prisma.follower.count(),
     userInterests: await prisma.userInterest.count(),
@@ -685,10 +735,16 @@ async function main() {
   };
 
   console.log('Seed complete');
+  console.log('_____________________________________________')
   console.log(`Moderator: ${MODERATOR.email}`);
   console.log(`Password:  ${MODERATOR.password}`);
+  console.log('_____________________________________________')
+  console.log(`Admin:     ${ADMIN.email}`);
+  console.log(`Password:  ${ADMIN.password}`);
+  console.log('_____________________________________________')
   console.log(`Users (aka regular users):     [something]@demo.orbit.dev. Sample email:`, USERS[0].email);
   console.log(`Password (for all users):  ${CONFIG.defaultPassword}`);
+  console.log('_____________________________________________')
   console.log(`Backup Codes (for all users): ${CONFIG.backupCodes.join(', ')}`);
 }
 

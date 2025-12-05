@@ -5,6 +5,7 @@ import { Geist } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 
 import { TRPCReactProvider } from "~/trpc/react";
+import { ToastProvider } from "~/app/_components/ui/toast-provider";
 
 export const metadata: Metadata = {
   title: "Orbit",
@@ -24,7 +25,9 @@ export default function RootLayout({
     <ClerkProvider>
       <html lang="en" className={`${geist.variable}`}>
         <body>
-          <TRPCReactProvider>{children}</TRPCReactProvider>
+          <ToastProvider>
+            <TRPCReactProvider>{children}</TRPCReactProvider>
+          </ToastProvider>
         </body>
       </html>
     </ClerkProvider>

@@ -23,7 +23,7 @@ export default function FlaggedSubcategoriesPage() {
     error,
     refetch,
   } = api.mod.getFlaggedSubcategories.useQuery(undefined, {
-    enabled: roleData?.role === "MODERATOR",
+    enabled: roleData?.role === "MODERATOR" || roleData?.role === "ADMIN",
   });
 
   const deleteSubcategoryMutation = api.mod.deleteSubcategory.useMutation({
@@ -38,7 +38,7 @@ export default function FlaggedSubcategoriesPage() {
 
   // Redirect non-moderators
   useEffect(() => {
-    if (!isRoleLoading && roleData?.role !== "MODERATOR") {
+    if (!isRoleLoading && roleData?.role !== "MODERATOR" && roleData?.role !== "ADMIN") {
       router.push("/profile");
     }
   }, [isRoleLoading, roleData?.role, router]);
@@ -50,7 +50,7 @@ export default function FlaggedSubcategoriesPage() {
     }
   };
 
-  if (isLoading || isRoleLoading || roleData?.role !== "MODERATOR") {
+  if (isLoading || isRoleLoading || (roleData?.role !== "MODERATOR" && roleData?.role !== "ADMIN")) {
     return <LoadingSpinner message="Loading flagged subcategories..." />;
   }
 

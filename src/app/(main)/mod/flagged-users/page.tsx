@@ -23,7 +23,7 @@ export default function FlaggedUsersPage() {
     error,
     refetch,
   } = api.mod.getFlaggedUsers.useQuery(undefined, {
-    enabled: roleData?.role === "MODERATOR",
+    enabled: roleData?.role === "MODERATOR" || roleData?.role === "ADMIN",
   });
 
   const deleteUserMutation = api.mod.deleteUser.useMutation({
@@ -38,7 +38,7 @@ export default function FlaggedUsersPage() {
 
   // Redirect non-moderators
   useEffect(() => {
-    if (!isRoleLoading && roleData?.role !== "MODERATOR") {
+    if (!isRoleLoading && roleData?.role !== "MODERATOR" && roleData?.role !== "ADMIN") {
       router.push("/profile");
     }
   }, [isRoleLoading, roleData?.role, router]);
@@ -50,7 +50,7 @@ export default function FlaggedUsersPage() {
     }
   };
 
-  if (isLoading || isRoleLoading || roleData?.role !== "MODERATOR") {
+  if (isLoading || isRoleLoading || (roleData?.role !== "MODERATOR" && roleData?.role !== "ADMIN")) {
     return <LoadingSpinner message="Loading flagged users..." />;
   }
 

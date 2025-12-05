@@ -149,7 +149,28 @@ export const modProcedure = protectedProcedure.use(async ({ ctx, next }) => {
     select: { role: true },
   });
 
-  if (!user || user.role !== "MODERATOR") {
+  if (!user || (user.role !== "MODERATOR" && user.role !== "ADMIN")) {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "You do not have permission to access this resource",
+    });
+  }
+
+  return next();
+});
+
+/**
+ * Admin procedure
+ *
+ * This procedure restricts access to users with the ADMIN role only.
+ */
+export const adminProcedure = protectedProcedure.use(async ({ ctx, next }) => {
+  const user = await ctx.db.user.findUnique({
+    where: { clerkId: ctx.userId },
+    select: { role: true },
+  });
+
+  if (!user || user.role !== "ADMIN") {
     throw new TRPCError({
       code: "FORBIDDEN",
       message: "You do not have permission to access this resource",

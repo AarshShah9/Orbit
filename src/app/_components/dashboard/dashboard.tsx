@@ -42,6 +42,11 @@ const modNavigation = [
   { name: 'Flagged Categories', href: '/mod/flagged-subcategories', icon: FolderIcon },
 ]
 
+const adminNavigation = [
+  { name: 'Manage Moderators', href: '/admin/moderators', icon: ShieldExclamationIcon },
+  { name: 'Promote Users', href: '/admin/promote-users', icon: UserGroupIcon },
+]
+
 export default function Dashboard({ children }: { children?: React.ReactNode }) {
   const pathname = usePathname()
   const [moreMenuOpen, setMoreMenuOpen] = useState(false)
@@ -53,10 +58,14 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
     refetchOnMount: 'always',
   })
   
-  const isModerator = roleData?.role === 'MODERATOR'
+  const role = roleData?.role
+  const isModerator = role === 'MODERATOR'
+  const isAdmin = role === 'ADMIN'
+  const showModerationNav = isModerator || isAdmin
+  const showAdminNav = isAdmin
 
   // Check if current path is in the "more" menu items
-  const isMoreItemActive = [...secondaryNavigation, ...modNavigation].some(
+  const isMoreItemActive = [...secondaryNavigation, ...modNavigation, ...adminNavigation].some(
     item => pathname === item.href
   )
 
@@ -117,7 +126,7 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
                       </ul>
                     </li>
                     {/* Moderator Section */}
-                    {isModerator && (
+                    {showModerationNav && (
                       <li>
                         <div className="text-xs font-semibold text-amber-500 uppercase tracking-wider mb-2">
                           Moderation
@@ -151,6 +160,41 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
                         </ul>
                       </li>
                     )}
+                    {/* Admin Section */}
+                    {showAdminNav && (
+                      <li>
+                        <div className="text-xs font-semibold text-cyan-400 uppercase tracking-wider mb-2">
+                          Admin
+                        </div>
+                        <ul role="list" className="-mx-2 space-y-1">
+                          {adminNavigation.map((item) => {
+                            const isActive = pathname === item.href
+                            return (
+                              <li key={item.name}>
+                                <Link
+                                  href={item.href}
+                                  className={cn(
+                                    isActive
+                                      ? 'bg-cyan-500/10 text-cyan-300'
+                                      : 'text-gray-400 hover:bg-cyan-500/5 hover:text-cyan-200',
+                                    'group flex gap-x-3 rounded-md p-2 text-sm/6 font-semibold',
+                                  )}
+                                >
+                                  <item.icon
+                                    aria-hidden="true"
+                                    className={cn(
+                                      isActive ? 'text-cyan-300' : 'text-gray-400 group-hover:text-cyan-200',
+                                      'size-6 shrink-0',
+                                    )}
+                                  />
+                                  {item.name}
+                                </Link>
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      </li>
+                    )}
                   </ul>
                 </li>
                 <li className="-mx-6 mt-auto">
@@ -166,6 +210,11 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
                     {isModerator && (
                       <span className="inline-flex items-center rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-medium text-amber-400">
                         Moderator
+                      </span>
+                    )}
+                    {isAdmin && (
+                      <span className="inline-flex items-center rounded-full bg-cyan-500/20 px-2 py-0.5 text-xs font-medium text-cyan-300">
+                        Admin
                       </span>
                     )}
                   </div>
@@ -200,7 +249,7 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
           <div className="flex justify-around items-center px-2 py-3 safe-area-inset-bottom">
             {/* For non-moderators: show all 5 navigation items */}
             {/* For moderators: show 4 main items + More button */}
-            {(isModerator ? mainNavigation : navigation).map((item) => {
+            {(showModerationNav ? mainNavigation : navigation).map((item) => {
               const isActive = pathname === item.href
               return (
                 <Link
@@ -225,7 +274,7 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
               )
             })}
             {/* More button - only for moderators */}
-            {isModerator && (
+            {showModerationNav && (
               <button
                 onClick={() => setMoreMenuOpen(!moreMenuOpen)}
                 className={cn(
@@ -247,8 +296,8 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
           </div>
         </nav>
 
-        {/* More menu overlay (mobile) - only for moderators */}
-        {isModerator && moreMenuOpen && (
+        {/* More menu overlay (mobile) - for moderators and admins */}
+        {showModerationNav && moreMenuOpen && (
           <>
             {/* Backdrop */}
             <div 
@@ -291,7 +340,7 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
               </div>
 
               {/* Moderator section */}
-              {isModerator && (
+              {showModerationNav && (
                 <>
                   <div className="my-3 border-t border-white/10" />
                   <div className="text-xs font-semibold text-amber-500 uppercase tracking-wider mb-2">
@@ -310,6 +359,36 @@ export default function Dashboard({ children }: { children?: React.ReactNode }) 
                             isActive
                               ? 'bg-amber-500/10 text-amber-400'
                               : 'text-gray-300 hover:bg-amber-500/5 hover:text-amber-300'
+                          )}
+                        >
+                          <item.icon className="size-5" />
+                          {item.name}
+                        </Link>
+                      )
+                    })}
+                  </div>
+                </>
+              )}
+              {/* Admin section */}
+              {showAdminNav && (
+                <>
+                  <div className="my-3 border-t border-white/10" />
+                  <div className="text-xs font-semibold text-cyan-400 uppercase tracking-wider mb-2">
+                    Admin
+                  </div>
+                  <div className="space-y-1">
+                    {adminNavigation.map((item) => {
+                      const isActive = pathname === item.href
+                      return (
+                        <Link
+                          key={item.name}
+                          href={item.href}
+                          onClick={() => setMoreMenuOpen(false)}
+                          className={cn(
+                            'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                            isActive
+                              ? 'bg-cyan-500/10 text-cyan-300'
+                              : 'text-gray-300 hover:bg-cyan-500/5 hover:text-cyan-200'
                           )}
                         >
                           <item.icon className="size-5" />

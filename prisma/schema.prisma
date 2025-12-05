@@ -20,6 +20,7 @@ enum LinkType {
 enum Role {
   USER      @map("user")
   MODERATOR @map("moderator")
+  ADMIN     @map("admin")
 
   @@map("role_enum")
 }

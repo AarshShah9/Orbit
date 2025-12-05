@@ -5,6 +5,7 @@ import { ArrowUpTrayIcon, DocumentTextIcon, XMarkIcon, CheckCircleIcon } from "@
 import { api } from "~/trpc/react";
 import { cn } from "~/lib/utils";
 import { Button } from "~/app/_components/ui/button";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableEmpty } from "~/app/_components/ui/table";
 
 interface ParsedInterest {
   subcategory: string;
@@ -222,33 +223,22 @@ export function ImportSection() {
           </div>
 
           {/* Preview Table */}
-          <div className="max-h-[200px] overflow-hidden rounded-lg border border-white/10">
-            <div className="max-h-[200px] overflow-y-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="sticky top-0 bg-white/10 text-xs uppercase tracking-wider text-gray-400">
-                  <tr className="bg-[#0f0f0f]">
-                    <th className="px-4 py-3 font-medium">Subcategory</th>
-                    <th className="px-4 py-3 font-medium">Interest</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5 text-gray-300">
-                  {parsedData.slice(0, 20).map((item, index) => (
-                    <tr key={index} className="bg-white/[0.02] hover:bg-white/[0.05]">
-                      <td className="px-4 py-2.5">{item.subcategory}</td>
-                      <td className="px-4 py-2.5">{item.interest}</td>
-                    </tr>
-                  ))}
-                  {parsedData.length > 20 && (
-                    <tr className="bg-white/[0.02]">
-                      <td colSpan={2} className="px-4 py-2.5 text-center text-gray-500">
-                        ... and {parsedData.length - 20} more items
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <Table maxHeight="200px">
+            <TableHeader>
+              <tr>
+                <TableHead>Subcategory</TableHead>
+                <TableHead>Interest</TableHead>
+              </tr>
+            </TableHeader>
+            <TableBody>
+              {parsedData.map((item, index) => (
+                <TableRow key={index}>
+                  <TableCell>{item.subcategory}</TableCell>
+                  <TableCell>{item.interest}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
 
           {/* Import Button */}
           <Button

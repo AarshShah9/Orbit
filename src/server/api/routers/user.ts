@@ -1,7 +1,20 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
-import { LinkType } from "@prisma/client";
+import { LinkType, PrismaClient } from "@prisma/client";
+import { isProfane, isUrlProfane, containsProfanity } from "~/server/lib/profanity";
+
+/**
+ * Helper function to flag a user for profanity
+ * Creates or increments the numOffences in flagged_users table
+ */
+async function flagUserForProfanity(db: PrismaClient, userId: number) {
+  await db.flaggedUser.upsert({
+    where: { userId },
+    create: { userId, numOffences: 1 },
+    update: { numOffences: { increment: 1 } },
+  });
+}
 
 const updateProfileSchema = z.object({
   firstName: z.string().max(100).optional().nullable(),
@@ -202,6 +215,11 @@ export const userRouter = createTRPCRouter({
         });
       }
 
+      // Check for profanity in profile fields
+      if (containsProfanity(input.firstName, input.lastName, input.bio)) {
+        await flagUserForProfanity(ctx.db, currentUser.id);
+      }
+
       // Update user and profile in a transaction
       return ctx.db.user.update({
         where: { clerkId: ctx.userId },
@@ -242,6 +260,11 @@ export const userRouter = createTRPCRouter({
           code: "NOT_FOUND",
           message: "User not found",
         });
+      }
+
+      // Check for profanity in the URL
+      if (isUrlProfane(input.url)) {
+        await flagUserForProfanity(ctx.db, currentUser.id);
       }
 
       // Create the link and associate it with the user
@@ -352,6 +375,7 @@ export const userRouter = createTRPCRouter({
   /**
    * Add an interest to the current user
    * Creates subcategory and interest if they don't exist (case-insensitive)
+   * Checks for profanity and flags the user/interest accordingly
    */
   addUserInterest: protectedProcedure
     .input(addUserInterestSchema)
@@ -367,6 +391,11 @@ export const userRouter = createTRPCRouter({
         });
       }
 
+      // Check for profanity separately for subcategory and interest
+      const subcategoryProfane = isProfane(input.subcategoryName);
+      const interestProfane = isProfane(input.interestName);
+      const hasProfanity = subcategoryProfane || interestProfane;
+
       // Find or create subcategory (case-insensitive)
       let subcategory = await ctx.db.subcategory.findFirst({
         where: {
@@ -379,7 +408,16 @@ export const userRouter = createTRPCRouter({
 
       if (!subcategory) {
         subcategory = await ctx.db.subcategory.create({
-          data: { name: input.subcategoryName },
+          data: { 
+            name: input.subcategoryName,
+            markedProfane: subcategoryProfane,
+          },
+        });
+      } else if (subcategoryProfane && !subcategory.markedProfane) {
+        // If existing subcategory becomes profane, mark it
+        subcategory = await ctx.db.subcategory.update({
+          where: { id: subcategory.id },
+          data: { markedProfane: true },
         });
       }
 
@@ -399,8 +437,20 @@ export const userRouter = createTRPCRouter({
           data: {
             subcategoryId: subcategory.id,
             interestString: input.interestName,
+            markedProfane: interestProfane,
           },
         });
+      } else if (interestProfane && !interest.markedProfane) {
+        // If existing interest becomes profane, mark it
+        interest = await ctx.db.interest.update({
+          where: { id: interest.id },
+          data: { markedProfane: true },
+        });
+      }
+
+      // Flag the user if profanity was detected
+      if (hasProfanity) {
+        await flagUserForProfanity(ctx.db, currentUser.id);
       }
 
       // Check if user already has this interest

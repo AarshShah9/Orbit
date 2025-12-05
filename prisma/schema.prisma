@@ -17,6 +17,13 @@ enum LinkType {
   @@map("link_type_enum")
 }
 
+enum Role {
+  USER      @map("user")
+  MODERATOR @map("moderator")
+
+  @@map("role_enum")
+}
+
 model Link {
   id       Int      @id @default(autoincrement())
   linkType LinkType @map("link_type")
@@ -32,22 +39,25 @@ model User {
   clerkId   String   @unique @map("clerk_id") @db.VarChar(255)
   username  String   @unique @db.VarChar(50)
   email     String   @unique @db.VarChar(255)
+  role      Role     @default(USER)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  profile      Profile?
-  followers    Follower[]     @relation("followers_follower")
-  following    Follower[]     @relation("followers_followee")
-  userLinks    UserLink[]
+  profile       Profile?
+  followers     Follower[]     @relation("followers_follower")
+  following     Follower[]     @relation("followers_followee")
+  userLinks     UserLink[]
   userInterests UserInterest[]
-  aiMessages   AiMessage[]
+  aiMessages    AiMessage[]
+  flaggedUser   FlaggedUser?
 
   @@map("users")
 }
 
 model Subcategory {
-  id   Int    @id @default(autoincrement())
-  name String @unique @db.VarChar(100)
+  id            Int     @id @default(autoincrement())
+  name          String  @unique @db.VarChar(100)
+  markedProfane Boolean @default(false) @map("marked_profane")
 
   interests Interest[]
 
@@ -70,9 +80,10 @@ model Profile {
 }
 
 model Interest {
-  id             Int    @id @default(autoincrement())
-  subcategoryId  Int    @map("subcategory_id")
-  interestString String @map("interest_string") @db.VarChar(255)
+  id             Int     @id @default(autoincrement())
+  subcategoryId  Int     @map("subcategory_id")
+  interestString String  @map("interest_string") @db.VarChar(255)
+  markedProfane  Boolean @default(false) @map("marked_profane")
 
   subcategory   Subcategory    @relation(fields: [subcategoryId], references: [id], onDelete: Cascade)
   userInterests UserInterest[]
@@ -141,4 +152,16 @@ model AiMessage {
 
   @@index([userId, createdAt])
   @@map("ai_messages")
+}
+
+model FlaggedUser {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @unique @map("user_id")
+  numOffences Int      @default(1) @map("num_offences")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("flagged_users")
 }

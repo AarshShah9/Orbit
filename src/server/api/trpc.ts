@@ -133,3 +133,28 @@ export const protectedProcedure = t.procedure
       },
     });
   });
+
+/**
+ * Moderator procedure
+ *
+ * This procedure extends protectedProcedure to also verify the user has the MODERATOR role.
+ * It reuses the authentication check from protectedProcedure.
+ *
+ * @see https://trpc.io/docs/procedures
+ */
+export const modProcedure = protectedProcedure.use(async ({ ctx, next }) => {
+  // Check if the user has the MODERATOR role
+  const user = await ctx.db.user.findUnique({
+    where: { clerkId: ctx.userId },
+    select: { role: true },
+  });
+
+  if (!user || user.role !== "MODERATOR") {
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "You do not have permission to access this resource",
+    });
+  }
+
+  return next();
+});

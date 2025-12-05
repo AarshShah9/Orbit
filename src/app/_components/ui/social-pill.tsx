@@ -1,4 +1,5 @@
 import { cn } from "~/lib/utils";
+import { FaInstagram, FaTwitter, FaTwitch, FaFacebookF, FaGlobe } from "react-icons/fa";
 
 interface SocialPillProps {
   label: string;
@@ -7,8 +8,21 @@ interface SocialPillProps {
   className?: string;
 }
 
+function getSocialIcon(label: string) {
+  const lowerLabel = label.toLowerCase();
+
+  if (lowerLabel.includes("instagram")) return <FaInstagram className="h-5 w-5" />;
+  if (lowerLabel.includes("twitter") || lowerLabel.includes("x /")) return <FaTwitter className="h-5 w-5" />;
+  if (lowerLabel.includes("twitch")) return <FaTwitch className="h-5 w-5" />;
+  if (lowerLabel.includes("facebook")) return <FaFacebookF className="h-5 w-5" />;
+  if (lowerLabel.includes("portfolio") || lowerLabel.includes("website")) return <FaGlobe className="h-5 w-5" />;
+
+  // Fallback to initials
+  return <span className="text-sm">{label.slice(0, 2).toUpperCase()}</span>;
+}
+
 export function SocialPill({ label, url, colors, className }: SocialPillProps) {
-  const initials = label.slice(0, 2).toUpperCase();
+  const icon = getSocialIcon(label);
 
   return (
     <a
@@ -22,11 +36,11 @@ export function SocialPill({ label, url, colors, className }: SocialPillProps) {
     >
       <span
         className={cn(
-          "flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br text-sm text-white shadow-lg shadow-black/30 transition group-hover:scale-[1.03]",
+          "flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br text-white shadow-lg shadow-black/30 transition group-hover:scale-[1.03]",
           colors,
         )}
       >
-        {initials}
+        {icon}
       </span>
       <span className="truncate">{label}</span>
     </a>

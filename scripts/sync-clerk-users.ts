@@ -11,7 +11,7 @@ async function syncClerkUsers() {
   // Get Clerk secret key from environment
   const clerkSecretKey = process.env.CLERK_SECRET_KEY;
   if (!clerkSecretKey) {
-    console.error('❌ CLERK_SECRET_KEY is not set in environment variables');
+    console.error('CLERK_SECRET_KEY is not set in environment variables');
     process.exit(1);
   }
 
@@ -32,7 +32,7 @@ async function syncClerkUsers() {
       });
 
       if (existingUser) {
-        console.log(`⏭️  Skipping ${clerkUser.username || clerkUser.id} (already exists)`);
+        console.log(`⏭Skipping ${clerkUser.username || clerkUser.id} (already exists)`);
         skippedCount++;
         continue;
       }
@@ -43,7 +43,7 @@ async function syncClerkUsers() {
       );
 
       if (!primaryEmail) {
-        console.warn(`⚠️  Skipping user ${clerkUser.id} - no primary email`);
+        console.warn(`Skipping user ${clerkUser.id} - no primary email`);
         skippedCount++;
         continue;
       }
@@ -78,15 +78,15 @@ async function syncClerkUsers() {
         });
       }
 
-      console.log(`✅ Synced user: ${user.username} (${user.clerkId})`);
+      console.log(`Synced user: ${user.username} (${user.clerkId})`);
       syncedCount++;
     }
 
-    console.log('\n✨ Sync complete!');
-    console.log(`   ✅ Synced: ${syncedCount} users`);
-    console.log(`   ⏭️  Skipped: ${skippedCount} users`);
+    console.log('Sync complete!');
+    console.log(`Synced: ${syncedCount} users`);
+    console.log(`Skipped: ${skippedCount} users`);
   } catch (error) {
-    console.error('❌ Error syncing users:', error);
+    console.error('Error syncing users:', error);
     process.exit(1);
   } finally {
     await db.$disconnect();

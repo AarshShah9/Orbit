@@ -9,7 +9,10 @@
 1. Create a new `.env` file in the root of the repository and copy and .env variables we have provided to you via D2L
 2. Make sure you have docker installed, with the docker daemon running and run `docker compose up --build`. (This may take a few mins)
 3. Navigate to http://localhost:3000 for the homepage then click the Sign In button.
-4. Log in to the system using one of the following credentials:
+4. Log in to the system using one of the following credentials (for each user type):
+   **Admin Account**
+   - **Email:** `admin@orbit.dev`
+   - **Password:** `AdTestMin123!`
 
    **Moderator Account**
    - **Email:** `mod@orbit.dev`

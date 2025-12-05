@@ -1,5 +1,35 @@
 # Orbit - T3 Stack Application
 
+## IMPORTANT - STEPS FOR TA
+1. Clone the repo
+   ```bash
+   git clone https://csgit.ucalgary.ca/aarsh.shah/seng513-202510-group-40.git
+   cd seng513-202510-group-40
+   ```
+1. Create a new `.env` file in the root of the repository and copy and .env variables we have provided to you via D2L
+2. Make sure you have docker installed, with the docker daemon running and run `docker compose up --build`. (This may take a few mins)
+3. Navigate to http://localhost:3000 for the homepage then click the Sign In button.
+4. Log in to the system using one of the following credentials:
+
+   **Moderator Account**
+   - **Email:** `mod@orbit.dev`
+   - **Password:** `ModeratorTest123!`
+
+   **Regular User Account**
+   - **Email:** `sarah@demo.orbit.dev`
+   - **Password:** `DemoPassword123!`
+
+   After entering your credentials, you will be prompted for a backup code. Use either of these codes (valid for both accounts). If one code does not work, try the other:
+   - `123456`
+   - `111111`
+      
+5. Have Fun! 
+
+Notes:
+- Once you are done feel free to take the containers down and deleting the volumes by running `docker compose down -v`
+- For more information about the database system see `prisma/README.md` although it is really not neccasry to run any of those commands as `docker compose up` already handles everything automatically.
+
+## Note Everything After this Line is for Real Development:
 This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
 
 ## Quick Start with Docker

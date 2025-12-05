@@ -6,6 +6,7 @@ const isProtectedRoute = createRouteMatcher([
   '/qr-code(.*)',
   '/edit-profile(.*)',
   '/setup(.*)',
+  '/mod(.*)',
 ]);
 
 // Define public routes that should bypass auth (including webhooks)

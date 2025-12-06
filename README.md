@@ -10,6 +10,7 @@
 2. Make sure you have docker installed, with the docker daemon running and run `docker compose up --build`. (This may take a few mins)
 3. Navigate to http://localhost:3000 for the homepage then click the Sign In button.
 4. Log in to the system using one of the following credentials (for each user type):
+
    **Admin Account**
    - **Email:** `admin@orbit.dev`
    - **Password:** `AdTestMin123!`
@@ -26,6 +27,7 @@
    - `123456`
    - `111111`
       
+   > To know more about each role in orbit, refer to [ROLES.md](./ROLES.md)
 5. Have Fun! 
 
 Notes:
